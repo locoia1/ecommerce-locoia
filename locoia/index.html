@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Locoia Roasters — Torrefazione artigianale e specialty coffee</title>
+<meta name="description" content="Specialty coffee tostato a piccoli lotti, accessori per l'estrazione e box degustazione.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="hd" id="hd">
+  <a class="logo" href="#top">LOCOIA ROASTERS</a>
+  <label class="sr"><span class="vh">Cerca nel catalogo</span><input id="q" type="search" placeholder="Cerca origine, nota o accessorio" autocomplete="off"></label>
+  <button class="cartbtn" id="cartbtn" aria-label="Apri il carrello"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span class="badge" id="badge">0</span></button>
+</header>
+<main id="top">
+  <section class="hero" id="hero">
+    <div class="hero-t">
+      <h1 data-speed=".1">Il caffè<em>a fuoco lento.</em></h1>
+      <p class="sub" data-speed=".05">Tostiamo a piccoli lotti, uno alla volta, finché ogni origine racconta la sua storia nella tazza.</p>
+      <a href="#catalogo" class="btn magnetic">Scopri il catalogo</a>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="ring r1" id="r1"></div><div class="ring r2" id="r2"></div>
+      <div class="bag" id="bag">
+        <div class="face front" id="front"><strong>Locoia</strong><span>Roasters</span><em>Etiopia Guji<br>250 g</em></div>
+        <div class="face back"></div><div class="face left"></div><div class="face right"></div><div class="face top"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="story" id="storia">
+    <span class="ghost" data-speed="-.25" aria-hidden="true">Fuoco</span>
+    <div class="st-in">
+      <h2 class="reveal">Dodici minuti decidono tutto.</h2>
+      <p class="reveal">Ogni lotto passa in un tamburo piccolo, controllato a mano. Ascoltiamo il primo crack, fermiamo il calore al momento giusto e lasciamo riposare il caffè prima di spedirlo.</p>
+      <div class="stats">
+        <div class="reveal" style="--d:.1s"><b data-count="212" data-suffix="°C">0</b><span>temperatura al primo crack</span></div>
+        <div class="reveal" style="--d:.2s"><b data-count="12" data-suffix=" min">0</b><span>durata media di un profilo</span></div>
+        <div class="reveal" style="--d:.3s"><b data-count="9" data-suffix=" origini">0</b><span>selezionate ogni stagione</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cat" id="catalogo">
+    <div class="cat-h reveal"><h2>Il catalogo</h2><p>Caffè in lotti limitati, strumenti scelti e box per iniziare.</p></div>
+    <div class="bar reveal">
+      <div class="filters" id="filters" role="group" aria-label="Categorie"><span class="ind" id="ind"></span>
+        <button class="fb on" data-c="Tutti">Tutti</button><button class="fb" data-c="Caffè">Caffè</button><button class="fb" data-c="Accessori">Accessori</button><button class="fb" data-c="Box">Box</button>
+      </div>
+      <label class="ord"><span class="vh">Ordina per prezzo</span><select id="ord"><option value="default">Ordina: consigliati</option><option value="asc">Prezzo crescente</option><option value="desc">Prezzo decrescente</option></select></label>
+    </div>
+    <div id="catalogo-grid" class="grid" aria-live="polite"></div>
+  </section>
+</main>
+<footer class="ft">Locoia Roasters — torrefazione artigianale. Progetto scolastico, nessun ordine reale viene elaborato.</footer>
+
+<div class="ov" id="ov"></div>
+
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Carrello">
+  <div class="dh"><h2>Il tuo carrello</h2><button class="x" data-close aria-label="Chiudi il carrello">×</button></div>
+  <div class="ship"><p id="ship"></p><div class="bar2" id="bar"><i></i></div></div>
+  <ul class="cl" id="ci"></ul>
+  <div class="df">
+    <p class="row"><span>Subtotale</span><b id="sub"></b></p>
+    <p class="row"><span>Spedizione</span><b id="shp"></b></p>
+    <p class="row tot"><span>Totale</span><b id="tot"></b></p>
+    <button class="btn magnetic" id="go">Vai al checkout</button>
+  </div>
+</aside>
+
+<div class="modal" id="pm" role="dialog" aria-modal="true" aria-label="Dettaglio prodotto">
+  <button class="x" data-close aria-label="Chiudi">×</button><div class="pmg" id="pm-body"></div>
+</div>
+
+<div class="modal narrow" id="ck" role="dialog" aria-modal="true" aria-label="Checkout">
+  <button class="x" data-close aria-label="Chiudi">×</button>
+  <div id="ck-form-wrap">
+    <h2>Checkout</h2><p class="sumline">Totale da pagare <b id="ck-tot"></b></p>
+    <form id="ckf" novalidate>
+      <label class="f"><span>Nome e cognome</span><input name="nome" autocomplete="name"><small></small></label>
+      <label class="f"><span>Email</span><input name="email" type="email" autocomplete="email"><small></small></label>
+      <label class="f"><span>Indirizzo di spedizione</span><input name="indirizzo" autocomplete="street-address"><small></small></label>
+      <label class="f"><span>CAP</span><input name="cap" inputmode="numeric" autocomplete="postal-code" maxlength="5"><small></small></label>
+      <label class="f"><span>Metodo di pagamento</span><select name="pagamento"><option value="">Scegli…</option><option>Carta di credito</option><option>PayPal</option><option>Contrassegno</option></select><small></small></label>
+      <button class="btn magnetic" type="submit">Conferma ordine</button>
+    </form>
+  </div>
+  <div id="ck-ok" hidden>
+    <svg class="chk" viewBox="0 0 80 80" width="96" height="96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="40" r="36"/><path d="M24 41l11 11 21-24"/></svg>
+    <h2>Ordine confermato</h2><p>Grazie! Il tuo numero d'ordine è <b id="ck-n"></b>. Riceverai una mail di conferma.</p>
+    <button class="btn magnetic" data-close>Torna al negozio</button>
+  </div>
+</div>
+<script src="js/app.js" defer></script>
+</body>
+</html>

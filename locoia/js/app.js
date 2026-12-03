@@ -1,0 +1,223 @@
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const eur = n => n.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+const FREE = 50, SHIP = 4.9;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const S = { prodotti: [], cat: 'Tutti', q: '', sort: 'default', cart: [] };
+try { S.cart = JSON.parse(localStorage.getItem('locoia_cart')) || []; } catch { S.cart = []; }
+const save = () => { try { localStorage.setItem('locoia_cart', JSON.stringify(S.cart)); } catch {} };
+const prod = id => S.prodotti.find(p => p.id === id);
+
+/* ---------- Scroll engine: reveal + contatori ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+}), { threshold: .12 });
+const observe = r => $$('.reveal:not(.in)', r).forEach(el => io.observe(el));
+
+const cio = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  cio.unobserve(e.target);
+  const el = e.target, t = +el.dataset.count, s = el.dataset.suffix || '', t0 = performance.now();
+  const f = now => {
+    const p = reduce ? 1 : Math.min((now - t0) / 1800, 1);
+    el.textContent = Math.round(t * (1 - Math.pow(1 - p, 4))) + s;
+    if (p < 1) requestAnimationFrame(f);
+  };
+  requestAnimationFrame(f);
+}), { threshold: .6 });
+$$('[data-count]').forEach(el => cio.observe(el));
+
+/* ---------- Hero 3D + parallasse (un solo loop rAF) ---------- */
+const m = { x: 0, y: 0, cx: 0, cy: 0 };
+let sy = scrollY;
+const bag = $('#bag'), front = $('#front'), r1 = $('#r1'), r2 = $('#r2'), par = $$('[data-speed]');
+addEventListener('mousemove', e => { m.x = e.clientX / innerWidth - .5; m.y = e.clientY / innerHeight - .5; }, { passive: true });
+addEventListener('scroll', () => { sy = scrollY; $('#hd').classList.toggle('sc', sy > 40); }, { passive: true });
+(function loop() {
+  m.cx += (m.x - m.cx) * .08; m.cy += (m.y - m.cy) * .08;
+  if (!reduce) {
+    if (sy < innerHeight * 2) {
+      bag.style.transform = `translate3d(0,${-sy * .1}px,0) rotateX(${-m.cy * 22 - 8}deg) rotateY(${m.cx * 50 + sy * .16 - 22}deg)`;
+      front.style.setProperty('--mx', (m.cx + .5) * 100 + '%');
+      front.style.setProperty('--my', (m.cy + .5) * 100 + '%');
+      r1.style.transform = `translate3d(${-m.cx * 70}px,${-m.cy * 50}px,0) rotateX(${68 + m.cy * 20}deg)`;
+      r2.style.transform = `translate3d(${m.cx * 40}px,${m.cy * 30}px,0) rotateX(${74 - m.cy * 15}deg) rotateZ(${sy * .05}deg)`;
+    }
+    par.forEach(el => {
+      const r = el.closest('section').getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) return;
+      el.style.transform = `translate3d(0,${(-r.top * el.dataset.speed).toFixed(1)}px,0)`;
+    });
+  }
+  requestAnimationFrame(loop);
+})();
+
+/* ---------- Tilt + spotlight ---------- */
+function tilt(el, max = 10) {
+  let raf = 0, ev;
+  el.addEventListener('mousemove', e => {
+    ev = e; if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const r = el.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+      el.style.setProperty('--rx', ((.5 - y) * max) + 'deg');
+      el.style.setProperty('--ry', ((x - .5) * max) + 'deg');
+      el.style.setProperty('--mx', x * 100 + '%');
+      el.style.setProperty('--my', y * 100 + '%');
+    });
+  });
+  el.addEventListener('mouseleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
+}
+
+/* ---------- Pulsanti magnetici ---------- */
+document.addEventListener('mousemove', e => {
+  const b = e.target.closest && e.target.closest('.magnetic');
+  if (!b || reduce) return;
+  const r = b.getBoundingClientRect();
+  b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .25}px,${(e.clientY - r.top - r.height / 2) * .35}px)`;
+});
+document.addEventListener('mouseout', e => {
+  const b = e.target.closest && e.target.closest('.magnetic');
+  if (b && !b.contains(e.relatedTarget)) b.style.transform = '';
+});
+
+/* ---------- Catalogo ---------- */
+const img = p => `<img src="${p.immagine}" alt="${p.nome}" loading="lazy" onerror="this.remove()">`;
+const meta = p => p.categoria + (p.tostatura !== 'N/A' ? ', tostatura ' + p.tostatura.toLowerCase() : '');
+const cardHTML = (p, i) => `<div class="cell reveal" style="--d:${(i % 4) * .07}s"><article class="card" tabindex="0" role="button" data-id="${p.id}" aria-label="Dettagli di ${p.nome}"><div class="ph">${img(p)}${p.disponibile ? '' : '<span class="tag">Esaurito</span>'}</div><div class="cb"><p class="cat-l">${meta(p)}</p><h3>${p.nome}</h3><p class="note">${p.note_degustazione}</p><p class="pr">${eur(p.prezzo)}</p></div></article></div>`;
+
+function view() {
+  const q = S.q.trim().toLowerCase();
+  const l = S.prodotti.filter(p => (S.cat === 'Tutti' || p.categoria === S.cat) &&
+    (p.nome + ' ' + p.note_degustazione + ' ' + p.descrizione).toLowerCase().includes(q));
+  if (S.sort === 'asc') l.sort((a, b) => a.prezzo - b.prezzo);
+  if (S.sort === 'desc') l.sort((a, b) => b.prezzo - a.prezzo);
+  const g = $('#catalogo-grid');
+  g.innerHTML = l.length ? l.map(cardHTML).join('') : '<p class="vuoto">Nessun prodotto trovato. Prova un altro termine o cambia categoria.</p>';
+  $$('.card', g).forEach(c => tilt(c));
+  observe(g);
+}
+const ind = b => { const i = $('#ind'); i.style.width = b.offsetWidth + 'px'; i.style.transform = `translateX(${b.offsetLeft}px)`; };
+const placeInd = () => ind($('.fb.on'));
+addEventListener('resize', placeInd);
+addEventListener('load', placeInd);
+$('#q').addEventListener('input', e => { S.q = e.target.value; view(); });
+$('#ord').addEventListener('change', e => { S.sort = e.target.value; view(); });
+
+/* ---------- Overlay / modali ---------- */
+let lastF = null;
+function openEl(s) {
+  const el = $(s);
+  lastF = document.activeElement;
+  el.classList.add('open'); $('#ov').classList.add('open'); document.body.classList.add('lock');
+  setTimeout(() => { const f = $('button,input', el); if (f) f.focus({ preventScroll: true }); }, 60);
+}
+function closeAll() {
+  $$('.modal.open,.drawer.open,.ov.open').forEach(e => e.classList.remove('open'));
+  document.body.classList.remove('lock');
+  if (lastF && lastF.focus) lastF.focus({ preventScroll: true });
+}
+
+function openProduct(id) {
+  const p = prod(id); if (!p) return;
+  const lab = p.categoria === 'Accessori' ? 'Variante' : 'Macinatura';
+  $('#pm-body').innerHTML = `<div class="pi">${img(p)}</div><div class="pt"><p class="cat-l">${meta(p)}</p><h2>${p.nome}</h2><p>${p.descrizione}</p><dl><dt>Note di degustazione</dt><dd>${p.note_degustazione}</dd></dl><label class="f"><span>${lab}</span><select id="pv">${p.varianti.map(v => `<option>${v}</option>`).join('')}</select></label><p class="pr big">${eur(p.prezzo)}</p><button class="btn magnetic" id="padd" data-id="${p.id}" ${p.disponibile ? '' : 'disabled'}>${p.disponibile ? 'Aggiungi al carrello' : 'Non disponibile'}</button></div>`;
+  openEl('#pm');
+}
+
+/* ---------- Carrello ---------- */
+const count = () => S.cart.reduce((a, i) => a + i.q, 0);
+const sub = () => S.cart.reduce((a, i) => a + i.q * (prod(i.id) ? prod(i.id).prezzo : 0), 0);
+const shipping = () => { const s = sub(); return s > 0 && s < FREE ? SHIP : 0; };
+const total = () => sub() + shipping();
+
+function add(id, v) {
+  const it = S.cart.find(x => x.id === id && x.v === v);
+  it ? it.q++ : S.cart.push({ id, v, q: 1 });
+  save(); renderCart();
+}
+function renderCart() {
+  const n = count(), s = sub(), b = $('#badge');
+  b.textContent = n; b.classList.toggle('on', n > 0);
+  $('#ci').innerHTML = S.cart.length ? S.cart.map((i, k) => {
+    const p = prod(i.id); if (!p) return '';
+    return `<li class="ci"><img src="${p.immagine}" alt="" onerror="this.style.visibility='hidden'"><div><h4>${p.nome}</h4><p>${i.v}</p><div class="qty"><button data-a="dec" data-k="${k}" aria-label="Diminuisci quantità">−</button><span>${i.q}</span><button data-a="inc" data-k="${k}" aria-label="Aumenta quantità">+</button></div></div><div class="r"><b>${eur(p.prezzo * i.q)}</b><button class="lnk" data-a="del" data-k="${k}">Rimuovi</button></div></li>`;
+  }).join('') : '<li class="vuoto">Il carrello è vuoto. Scegli un caffè dal catalogo.</li>';
+  const miss = FREE - s;
+  $('#bar i').style.width = Math.min(s / FREE * 100, 100) + '%';
+  $('#ship').textContent = s === 0 ? `Spedizione gratuita da ${eur(FREE)}` : miss > 0 ? `Ti mancano ${eur(miss)} per la spedizione gratuita` : 'Spedizione gratuita sbloccata';
+  $('#sub').textContent = eur(s);
+  $('#shp').textContent = s === 0 ? '—' : shipping() ? eur(SHIP) : 'Gratuita';
+  $('#tot').textContent = eur(total());
+  $('#go').disabled = !n;
+}
+
+/* ---------- Click globali ---------- */
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('[data-close]') || t.id === 'ov') return closeAll();
+  const c = t.closest('.card'); if (c) return openProduct(+c.dataset.id);
+  const fb = t.closest('.fb');
+  if (fb) { S.cat = fb.dataset.c; $$('.fb').forEach(x => x.classList.toggle('on', x === fb)); ind(fb); return view(); }
+  const pa = t.closest('#padd');
+  if (pa) { add(+pa.dataset.id, $('#pv').value); closeAll(); return openEl('#drawer'); }
+  if (t.closest('#cartbtn')) return openEl('#drawer');
+  if (t.closest('#go')) {
+    $('#ck-tot').textContent = eur(total());
+    $('#ck-form-wrap').hidden = false; $('#ck-ok').hidden = true;
+    closeAll(); return openEl('#ck');
+  }
+  const a = t.closest('[data-a]');
+  if (a) {
+    const k = +a.dataset.k, it = S.cart[k]; if (!it) return;
+    if (a.dataset.a === 'inc') it.q++;
+    if (a.dataset.a === 'dec') it.q--;
+    if (a.dataset.a === 'del' || it.q < 1) S.cart.splice(k, 1);
+    save(); renderCart();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeAll();
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('card')) { e.preventDefault(); openProduct(+e.target.dataset.id); }
+});
+
+/* ---------- Checkout: validazione in tempo reale ---------- */
+const R = {
+  nome: [v => v.trim().length >= 3, 'Inserisci nome e cognome'],
+  email: [v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), 'Inserisci un indirizzo email valido'],
+  indirizzo: [v => v.trim().length >= 6, 'Inserisci via e numero civico'],
+  cap: [v => /^\d{5}$/.test(v), 'Il CAP deve avere 5 cifre'],
+  pagamento: [v => !!v, 'Scegli un metodo di pagamento']
+};
+function chk(el) {
+  const [f, msg] = R[el.name], ok = f(el.value), box = el.parentElement, touched = el.dataset.t === '1';
+  box.classList.toggle('ok', ok && touched);
+  box.classList.toggle('ko', !ok && touched);
+  $('small', box).textContent = !ok && touched ? msg : '';
+  return ok;
+}
+$('#ckf').addEventListener('input', e => {
+  const el = e.target; if (!R[el.name]) return;
+  if (el.name === 'cap') el.value = el.value.replace(/\D/g, '').slice(0, 5);
+  el.dataset.t = '1'; chk(el);
+});
+$('#ckf').addEventListener('submit', e => {
+  e.preventDefault();
+  const res = $$('#ckf [name]').map(el => { el.dataset.t = '1'; return chk(el); });
+  if (res.includes(false)) { const bad = $('.ko input,.ko select'); if (bad) bad.focus(); return; }
+  $('#ck-n').textContent = 'LR-' + Date.now().toString(36).toUpperCase();
+  S.cart = []; save(); renderCart();
+  $('#ck-form-wrap').hidden = true; $('#ck-ok').hidden = false;
+  e.target.reset();
+  $$('#ckf .f').forEach(x => x.classList.remove('ok', 'ko'));
+  $$('#ckf [name]').forEach(el => delete el.dataset.t);
+});
+
+/* ---------- Avvio ---------- */
+observe(document);
+renderCart();
+fetch('data/prodotti.json')
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(d => { S.prodotti = d; S.cart = S.cart.filter(i => prod(i.id)); save(); view(); renderCart(); })
+  .catch(() => { $('#catalogo-grid').innerHTML = '<p class="vuoto">Impossibile caricare il catalogo. Apri il sito tramite un server locale (es. estensione Live Server o "python3 -m http.server"): fetch non funziona da file://.</p>'; });
