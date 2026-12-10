@@ -163,6 +163,7 @@ document.addEventListener('click', e => {
   if (pa) { add(+pa.dataset.id, $('#pv').value); closeAll(); return openEl('#drawer'); }
   if (t.closest('#cartbtn')) return openEl('#drawer');
   if (t.closest('#subbtn')) return openEl('#is');
+  if (t.closest('#is-out')) return logout();
   if (t.closest('#go')) {
     $('#ck-tot').textContent = eur(total());
     $('#ck-dsc').hidden = !disc();
@@ -235,6 +236,16 @@ $('#isf').addEventListener('submit', e => {
   S.user = { nome: e.target.nome.value.trim(), email: e.target.email.value.trim(), usato: false };
   saveUser(); renderUser(); renderCart();
 });
+function logout() {
+  S.user = null;
+  try { localStorage.removeItem('locoia_user'); } catch {}
+  const f = $('#isf');
+  f.reset();
+  $$('.f', f).forEach(x => x.classList.remove('ok', 'ko'));
+  $$('[name]', f).forEach(el => delete el.dataset.t);
+  renderUser(); renderCart();
+  f.nome.focus();
+}
 
 observe(document);
 renderUser();
