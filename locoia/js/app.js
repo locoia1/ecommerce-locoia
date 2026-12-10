@@ -4,9 +4,12 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const eur = n => n.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
 const FREE = 50, SHIP = 4.9;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const S = { prodotti: [], cat: 'Tutti', q: '', sort: 'default', cart: [] };
+const S = { prodotti: [], cat: 'Tutti', q: '', sort: 'default', cart: [], user: null };
 try { S.cart = JSON.parse(localStorage.getItem('locoia_cart')) || []; } catch { S.cart = []; }
+try { S.user = JSON.parse(localStorage.getItem('locoia_user')); } catch { S.user = null; }
+if (!S.user || typeof S.user.nome !== 'string') S.user = null;
 const save = () => { try { localStorage.setItem('locoia_cart', JSON.stringify(S.cart)); } catch {} };
+const saveUser = () => { try { localStorage.setItem('locoia_user', JSON.stringify(S.user)); } catch {} };
 const prod = id => S.prodotti.find(p => p.id === id);
 
 /* ---------- Scroll engine: reveal + contatori ---------- */
@@ -198,15 +201,15 @@ function chk(el) {
   $('small', box).textContent = !ok && touched ? msg : '';
   return ok;
 }
-$('#ckf').addEventListener('input', e => {
+$$('#ckf,#isf').forEach(f => f.addEventListener('input', e => {
   const el = e.target; if (!R[el.name]) return;
   if (el.name === 'cap') el.value = el.value.replace(/\D/g, '').slice(0, 5);
   el.dataset.t = '1'; chk(el);
-});
+}));
 $('#ckf').addEventListener('submit', e => {
   e.preventDefault();
   const res = $$('#ckf [name]').map(el => { el.dataset.t = '1'; return chk(el); });
-  if (res.includes(false)) { const bad = $('.ko input,.ko select'); if (bad) bad.focus(); return; }
+  if (res.includes(false)) { const bad = $('#ckf .ko input,#ckf .ko select'); if (bad) bad.focus(); return; }
   $('#ck-n').textContent = 'LR-' + Date.now().toString(36).toUpperCase();
   S.cart = []; save(); renderCart();
   $('#ck-form-wrap').hidden = true; $('#ck-ok').hidden = false;
@@ -215,8 +218,26 @@ $('#ckf').addEventListener('submit', e => {
   $$('#ckf [name]').forEach(el => delete el.dataset.t);
 });
 
+const firstName = () => S.user.nome.split(' ')[0];
+function renderUser() {
+  const u = S.user;
+  $('#subbtn').textContent = u ? firstName() : 'Iscriviti';
+  $('#is-form-wrap').hidden = !!u; $('#is-ok').hidden = !u;
+  if (!u) return;
+  $('#is-n').textContent = ', ' + firstName();
+  $('#is-msg').textContent = u.usato ? 'Hai già usato lo sconto di benvenuto sul tuo primo ordine.' : 'Il 10% di sconto verrà applicato automaticamente al tuo primo ordine.';
+}
+$('#isf').addEventListener('submit', e => {
+  e.preventDefault();
+  const res = $$('#isf [name]').map(el => { el.dataset.t = '1'; return chk(el); });
+  if (res.includes(false)) { const bad = $('#isf .ko input'); if (bad) bad.focus(); return; }
+  S.user = { nome: e.target.nome.value.trim(), email: e.target.email.value.trim(), usato: false };
+  saveUser(); renderUser();
+});
+
 /* ---------- Avvio ---------- */
 observe(document);
+renderUser();
 renderCart();
 fetch('json/prodotti.json')
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
