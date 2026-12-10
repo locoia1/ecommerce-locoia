@@ -176,6 +176,9 @@ document.addEventListener('click', e => {
     $('#ck-dsc').hidden = !disc();
     $('#ck-dsc').textContent = `Sconto benvenuto del 10% applicato: −${eur(disc())}`;
     $('#ck-form-wrap').hidden = false; $('#ck-ok').hidden = true;
+    const f = $('#ckf');
+    if (S.user && !f.nome.value) f.nome.value = S.user.nome;
+    if (S.user && !f.email.value) f.email.value = S.user.email;
     closeAll(); return openEl('#ck');
   }
   const a = t.closest('[data-a]');
