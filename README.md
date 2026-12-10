@@ -1,4 +1,3 @@
-# ecommerce-locoia
 # Locoia Roasters — Specialty Coffee E-Commerce
 
 Progetto di sviluppo web per la realizzazione di un e-commerce di nicchia dedicato alla torrefazione artigianale e alla vendita di caffè specialty, accessori per l'estrazione e box degustazione.
