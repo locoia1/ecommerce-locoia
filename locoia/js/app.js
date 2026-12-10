@@ -146,6 +146,7 @@ function renderCart() {
   $('#bar i').style.width = Math.min(net() / FREE * 100, 100) + '%';
   $('#ship').textContent = s === 0 ? `Spedizione gratuita da ${eur(FREE)}` : miss > 0 ? `Ti mancano ${eur(miss)} per la spedizione gratuita` : 'Spedizione gratuita sbloccata';
   $('#sub').textContent = eur(s);
+  $('#promo').hidden = !!S.user;
   $('#dsc-row').hidden = !d;
   $('#dsc').textContent = '−' + eur(d);
   $('#shp').textContent = s === 0 ? '—' : shipping() ? eur(SHIP) : 'Gratuita';
@@ -164,6 +165,7 @@ document.addEventListener('click', e => {
   if (t.closest('#cartbtn')) return openEl('#drawer');
   if (t.closest('#subbtn')) return openEl('#is');
   if (t.closest('#is-out')) return logout();
+  if (t.closest('#promo-go')) { closeAll(); return openEl('#is'); }
   if (t.closest('#go')) {
     $('#ck-tot').textContent = eur(total());
     $('#ck-dsc').hidden = !disc();
