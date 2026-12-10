@@ -212,6 +212,7 @@ const R = {
   indirizzo: [v => v.trim().length >= 6, 'Inserisci via e numero civico'],
   citta: [v => v.trim().length >= 2, 'Inserisci la città'],
   cap: [v => /^\d{5}$/.test(v), 'Il CAP deve avere 5 cifre'],
+  provincia: [v => /^[A-Z]{2}$/.test(v), 'Scrivi la sigla di 2 lettere, es. TN'],
   pagamento: [v => !!v, 'Scegli un metodo di pagamento']
 };
 function chk(el) {
@@ -224,6 +225,7 @@ function chk(el) {
 $$('#ckf,#isf').forEach(f => f.addEventListener('input', e => {
   const el = e.target; if (!R[el.name]) return;
   if (el.name === 'cap') el.value = el.value.replace(/\D/g, '').slice(0, 5);
+  if (el.name === 'provincia') el.value = el.value.replace(/[^a-z]/gi, '').toUpperCase().slice(0, 2);
   el.dataset.t = '1'; chk(el);
 }));
 $('#ckf').addEventListener('submit', e => {
