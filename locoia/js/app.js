@@ -148,6 +148,9 @@ function add(id, v, q = 1) {
   const it = S.cart.find(x => x.id === id && x.v === v);
   it ? it.q = Math.min(it.q + q, MAXQ) : S.cart.push({ id, v, q });
   save(); renderCart();
+  const a = $('#annuncio');
+  a.textContent = '';
+  setTimeout(() => { a.textContent = `${prod(id).nome} aggiunto al carrello`; }, 100);
 }
 function renderCart() {
   const n = count(), s = sub(), b = $('#badge');
