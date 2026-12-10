@@ -10,6 +10,9 @@ select option{background:var(--sf)}
 :focus-visible{outline:2px solid var(--g);outline-offset:3px}
 h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.skip{position:fixed;top:-5rem;left:1rem;z-index:100;padding:.7rem 1.2rem;border-radius:99px;background:var(--g);color:#0d0c0b;font-weight:600;text-decoration:none;transition:top .3s}
+.skip:focus{top:1rem}
+main:focus{outline:0}
 
 .hd{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;gap:1.5rem;padding:.9rem clamp(1rem,4vw,3.5rem);background:rgba(13,12,11,.5);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--ln);transition:background .4s}
 .hd.sc{background:rgba(13,12,11,.82)}
