@@ -281,6 +281,18 @@ function logout() {
   f.nome.focus();
 }
 
+const testo = v => typeof v === 'string' && v.trim() !== '';
+const valido = p => p && Number.isInteger(p.id) && testo(p.nome) && testo(p.categoria) &&
+  typeof p.prezzo === 'number' && p.prezzo >= 0 && testo(p.immagine) && testo(p.descrizione) &&
+  testo(p.note_degustazione) && testo(p.tostatura) && typeof p.disponibile === 'boolean' &&
+  Array.isArray(p.varianti) && p.varianti.length > 0 && p.varianti.every(testo);
+function carica(d) {
+  if (!Array.isArray(d)) throw new Error('formato');
+  const ok = d.filter(valido);
+  if (ok.length < d.length) console.warn(`Catalogo: ${d.length - ok.length} prodotti ignorati perché incompleti`);
+  return ok;
+}
+
 function fromHash() {
   const h = location.hash.match(/^#prodotto-(\d+)$/);
   if (h && prod(+h[1])) { closeAll(); openProduct(+h[1]); }
@@ -292,5 +304,5 @@ renderUser();
 renderCart();
 fetch('json/prodotti.json')
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then(d => { S.prodotti = d; S.cart = S.cart.filter(i => prod(i.id)); save(); view(); renderCart(); fromHash(); })
+  .then(d => { S.prodotti = carica(d); S.cart = S.cart.filter(i => prod(i.id)); save(); view(); renderCart(); fromHash(); })
   .catch(() => { $('#catalogo-grid').innerHTML = '<p class="vuoto">Impossibile caricare il catalogo. Apri il sito tramite un server locale (es. estensione Live Server o "python3 -m http.server"): fetch non funziona da file://.</p>'; });
