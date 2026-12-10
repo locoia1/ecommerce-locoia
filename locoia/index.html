@@ -13,6 +13,7 @@
 <header class="hd" id="hd">
   <a class="logo" href="#top">LOCOIA ROASTERS</a>
   <label class="sr"><span class="vh">Cerca nel catalogo</span><input id="q" type="search" placeholder="Cerca origine, nota o accessorio" autocomplete="off"></label>
+  <button class="subbtn" id="subbtn">Iscriviti</button>
   <button class="cartbtn" id="cartbtn" aria-label="Apri il carrello"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span class="badge" id="badge">0</span></button>
 </header>
 <main id="top">
@@ -65,6 +66,7 @@
   <ul class="cl" id="ci"></ul>
   <div class="df">
     <p class="row"><span>Subtotale</span><b id="sub"></b></p>
+    <p class="row dsc" id="dsc-row" hidden><span>Sconto benvenuto −10%</span><b id="dsc"></b></p>
     <p class="row"><span>Spedizione</span><b id="shp"></b></p>
     <p class="row tot"><span>Totale</span><b id="tot"></b></p>
     <button class="btn magnetic" id="go">Vai al checkout</button>
@@ -78,7 +80,7 @@
 <div class="modal narrow" id="ck" role="dialog" aria-modal="true" aria-label="Checkout">
   <button class="x" data-close aria-label="Chiudi">×</button>
   <div id="ck-form-wrap">
-    <h2>Checkout</h2><p class="sumline">Totale da pagare <b id="ck-tot"></b></p>
+    <h2>Checkout</h2><p class="sumline">Totale da pagare <b id="ck-tot"></b></p><p class="sumline dsc" id="ck-dsc" hidden></p>
     <form id="ckf" novalidate>
       <label class="f"><span>Nome e cognome</span><input name="nome" autocomplete="name"><small></small></label>
       <label class="f"><span>Email</span><input name="email" type="email" autocomplete="email"><small></small></label>
@@ -91,6 +93,21 @@
   <div id="ck-ok" hidden>
     <svg class="chk" viewBox="0 0 80 80" width="96" height="96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="40" r="36"/><path d="M24 41l11 11 21-24"/></svg>
     <h2>Ordine confermato</h2><p>Grazie! Il tuo numero d'ordine è <b id="ck-n"></b>. Riceverai una mail di conferma.</p>
+    <button class="btn magnetic" data-close>Torna al negozio</button>
+  </div>
+</div>
+<div class="modal narrow" id="is" role="dialog" aria-modal="true" aria-label="Iscrizione">
+  <button class="x" data-close aria-label="Chiudi">×</button>
+  <div id="is-form-wrap">
+    <h2>Iscriviti</h2><p class="sumline">Iscriviti e ricevi il 10% di sconto sul tuo primo acquisto.</p>
+    <form id="isf" novalidate>
+      <label class="f"><span>Nome e cognome</span><input name="nome" autocomplete="name"><small></small></label>
+      <label class="f"><span>Email</span><input name="email" type="email" autocomplete="email"><small></small></label>
+      <button class="btn magnetic" type="submit">Iscriviti</button>
+    </form>
+  </div>
+  <div id="is-ok" hidden>
+    <h2>Benvenuto<span id="is-n"></span></h2><p id="is-msg"></p>
     <button class="btn magnetic" data-close>Torna al negozio</button>
   </div>
 </div>
