@@ -160,6 +160,12 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1}
   .pmg{grid-template-columns:1fr}
   .sr{max-width:none}
 }
+@media(max-width:600px){
+  .hd{flex-wrap:wrap;gap:.6rem 1rem}
+  .subbtn{margin-left:auto}
+  .sr{order:3;flex-basis:100%;margin:0}
+  .hero{padding-top:9rem}
+}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
   .reveal{opacity:1;transform:none}
