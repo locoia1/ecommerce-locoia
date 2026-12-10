@@ -173,7 +173,7 @@ document.addEventListener('click', e => {
   if (t.closest('[data-close]') || t.id === 'ov') return closeAll();
   const c = t.closest('.card'); if (c) return openProduct(+c.dataset.id);
   const fb = t.closest('.fb');
-  if (fb) { S.cat = fb.dataset.c; $$('.fb').forEach(x => x.classList.toggle('on', x === fb)); ind(fb); return view(); }
+  if (fb) { S.cat = fb.dataset.c; $$('.fb').forEach(x => { x.classList.toggle('on', x === fb); x.setAttribute('aria-pressed', x === fb); }); ind(fb); return view(); }
   const pa = t.closest('#padd');
   if (pa) { add(+pa.dataset.id, $('#pv').value, +$('#pq').value); closeAll(); return openEl('#drawer'); }
   if (t.closest('#cartbtn')) return openEl('#drawer');
