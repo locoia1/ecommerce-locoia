@@ -163,6 +163,7 @@ document.addEventListener('click', e => {
   const pa = t.closest('#padd');
   if (pa) { add(+pa.dataset.id, $('#pv').value); closeAll(); return openEl('#drawer'); }
   if (t.closest('#cartbtn')) return openEl('#drawer');
+  if (t.closest('#subbtn')) return openEl('#is');
   if (t.closest('#go')) {
     $('#ck-tot').textContent = eur(total());
     $('#ck-form-wrap').hidden = false; $('#ck-ok').hidden = true;
