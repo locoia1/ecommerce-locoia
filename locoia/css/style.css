@@ -143,6 +143,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1}
 .qty{display:inline-flex;align-items:center;gap:.7rem;margin-top:.5rem;border:1px solid var(--ln);border-radius:99px;padding:.1rem .3rem}
 .qty button{width:28px;height:28px;border-radius:50%;transition:background .3s}
 .qty button:hover{background:rgba(217,119,6,.25)}
+.qty button:disabled{opacity:.3;pointer-events:none}
 .df{padding:1.3rem 1.5rem 1.6rem;border-top:1px solid var(--ln)}
 .row{display:flex;justify-content:space-between;color:var(--mut);margin-bottom:.4rem}
 .row[hidden]{display:none}

@@ -2,7 +2,7 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const eur = n => n.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
-const FREE = 50, SHIP = 4.9, SCONTO = .1;
+const FREE = 50, SHIP = 4.9, SCONTO = .1, MAXQ = 10;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const S = { prodotti: [], cat: 'Tutti', q: '', sort: 'default', cart: [], user: null };
 try { S.cart = JSON.parse(localStorage.getItem('locoia_cart')) || []; } catch { S.cart = []; }
@@ -136,7 +136,7 @@ const total = () => net() + shipping();
 
 function add(id, v) {
   const it = S.cart.find(x => x.id === id && x.v === v);
-  it ? it.q++ : S.cart.push({ id, v, q: 1 });
+  it ? it.q = Math.min(it.q + 1, MAXQ) : S.cart.push({ id, v, q: 1 });
   save(); renderCart();
 }
 function renderCart() {
@@ -144,7 +144,7 @@ function renderCart() {
   b.textContent = n; b.classList.toggle('on', n > 0);
   $('#ci').innerHTML = S.cart.length ? S.cart.map((i, k) => {
     const p = prod(i.id); if (!p) return '';
-    return `<li class="ci"><img src="${p.immagine}" alt="" onerror="this.style.visibility='hidden'"><div><h4>${p.nome}</h4><p>${i.v}</p><div class="qty"><button data-a="dec" data-k="${k}" aria-label="Diminuisci quantità">−</button><span>${i.q}</span><button data-a="inc" data-k="${k}" aria-label="Aumenta quantità">+</button></div></div><div class="r"><b>${eur(p.prezzo * i.q)}</b><button class="lnk" data-a="del" data-k="${k}">Rimuovi</button></div></li>`;
+    return `<li class="ci"><img src="${p.immagine}" alt="" onerror="this.style.visibility='hidden'"><div><h4>${p.nome}</h4><p>${i.v}</p><div class="qty"><button data-a="dec" data-k="${k}" aria-label="Diminuisci quantità">−</button><span>${i.q}</span><button data-a="inc" data-k="${k}" aria-label="Aumenta quantità" ${i.q >= MAXQ ? 'disabled' : ''}>+</button></div></div><div class="r"><b>${eur(p.prezzo * i.q)}</b><button class="lnk" data-a="del" data-k="${k}">Rimuovi</button></div></li>`;
   }).join('') : '<li class="vuoto">Il carrello è vuoto. Scegli un caffè dal catalogo.<br><a class="btn" href="#catalogo" data-close>Vai al catalogo</a></li>';
   const d = disc(), miss = FREE - net();
   $('#bar i').style.width = Math.min(net() / FREE * 100, 100) + '%';
@@ -183,7 +183,7 @@ document.addEventListener('click', e => {
   const a = t.closest('[data-a]');
   if (a) {
     const k = +a.dataset.k, it = S.cart[k]; if (!it) return;
-    if (a.dataset.a === 'inc') it.q++;
+    if (a.dataset.a === 'inc' && it.q < MAXQ) it.q++;
     if (a.dataset.a === 'dec') it.q--;
     if (a.dataset.a === 'del' || it.q < 1) S.cart.splice(k, 1);
     save(); renderCart();
