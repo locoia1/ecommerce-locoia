@@ -236,6 +236,10 @@ $('#ckf').addEventListener('submit', e => {
   const d = disc();
   $('#ck-save').hidden = !d;
   $('#ck-save').textContent = `Hai risparmiato ${eur(d)} con lo sconto di benvenuto.`;
+  $('#ck-riep').innerHTML = S.cart.map(i => {
+    const p = prod(i.id);
+    return `<li><span>${i.q} × ${esc(p.nome)} <small>${esc(i.v)}</small></span><b>${eur(p.prezzo * i.q)}</b></li>`;
+  }).join('') + `<li class="tot"><span>Totale pagato</span><b>${eur(total())}</b></li>`;
   if (d) { S.user.usato = true; saveUser(); renderUser(); }
   S.cart = []; save(); renderCart();
   $('#ck-form-wrap').hidden = true; $('#ck-ok').hidden = false;

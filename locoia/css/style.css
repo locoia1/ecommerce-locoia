@@ -117,6 +117,10 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1}
 .row.dsc,.sumline.dsc{color:var(--g)}
 .sumline.dsc{margin-top:-1rem}
 #ck-ok .dsc{color:var(--g);margin-top:-1rem}
+.riep{list-style:none;padding:0;margin:0 0 1.8rem;text-align:left;font-size:.9rem}
+.riep li{display:flex;justify-content:space-between;gap:1rem;padding:.5rem 0;border-top:1px solid var(--ln)}
+.riep small{color:var(--mut)}
+.riep .tot{font-weight:600}
 .chk{color:var(--g);margin:0 auto 1rem}
 .chk circle{stroke-dasharray:226;stroke-dashoffset:226;animation:dr .9s var(--ease) forwards}
 .chk path{stroke-dasharray:60;stroke-dashoffset:60;animation:dr .6s .5s var(--ease) forwards}
