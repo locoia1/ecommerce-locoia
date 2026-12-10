@@ -81,7 +81,7 @@ document.addEventListener('mouseout', e => {
   if (b && !b.contains(e.relatedTarget)) b.style.transform = '';
 });
 
-const img = p => `<img src="${p.immagine}" alt="${p.nome}" loading="lazy" onerror="this.remove()">`;
+const img = p => `<img src="${p.immagine}" alt="${p.nome}" loading="lazy" onerror="this.onerror=null;this.src='img/placeholder.svg'">`;
 const meta = p => p.categoria + (p.tostatura !== 'N/A' ? ', tostatura ' + p.tostatura.toLowerCase() : '');
 const cardHTML = (p, i) => `<div class="cell reveal" style="--d:${(i % 4) * .07}s"><article class="card" tabindex="0" role="button" data-id="${p.id}" aria-label="Dettagli di ${p.nome}"><div class="ph">${img(p)}${p.disponibile ? '' : '<span class="tag">Esaurito</span>'}</div><div class="cb"><p class="cat-l">${meta(p)}</p><h3>${p.nome}</h3><p class="note">${p.note_degustazione}</p><p class="pr">${eur(p.prezzo)}</p></div></article></div>`;
 
@@ -144,7 +144,7 @@ function renderCart() {
   b.textContent = n; b.classList.toggle('on', n > 0);
   $('#ci').innerHTML = S.cart.length ? S.cart.map((i, k) => {
     const p = prod(i.id); if (!p) return '';
-    return `<li class="ci"><img src="${p.immagine}" alt="" onerror="this.style.visibility='hidden'"><div><h4>${p.nome}</h4><p>${i.v}</p><div class="qty"><button data-a="dec" data-k="${k}" aria-label="Diminuisci quantità">−</button><span>${i.q}</span><button data-a="inc" data-k="${k}" aria-label="Aumenta quantità" ${i.q >= MAXQ ? 'disabled' : ''}>+</button></div></div><div class="r"><b>${eur(p.prezzo * i.q)}</b><button class="lnk" data-a="del" data-k="${k}">Rimuovi</button></div></li>`;
+    return `<li class="ci"><img src="${p.immagine}" alt="" onerror="this.onerror=null;this.src='img/placeholder.svg'"><div><h4>${p.nome}</h4><p>${i.v}</p><div class="qty"><button data-a="dec" data-k="${k}" aria-label="Diminuisci quantità">−</button><span>${i.q}</span><button data-a="inc" data-k="${k}" aria-label="Aumenta quantità" ${i.q >= MAXQ ? 'disabled' : ''}>+</button></div></div><div class="r"><b>${eur(p.prezzo * i.q)}</b><button class="lnk" data-a="del" data-k="${k}">Rimuovi</button></div></li>`;
   }).join('') : '<li class="vuoto">Il carrello è vuoto. Scegli un caffè dal catalogo.<br><a class="btn" href="#catalogo" data-close>Vai al catalogo</a></li>';
   const d = disc(), miss = FREE - net();
   $('#bar i').style.width = Math.min(net() / FREE * 100, 100) + '%';

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+  <rect width="400" height="500" fill="#1d1814"/>
+  <path d="M140 150h120l14 220H126z" fill="none" stroke="#d97706" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M150 150c0-26 22-44 50-44s50 18 50 44" fill="none" stroke="#d97706" stroke-width="4"/>
+  <text x="200" y="285" fill="#a39d92" font-family="Georgia,serif" font-size="30" text-anchor="middle">Locoia</text>
+</svg>
