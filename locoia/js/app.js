@@ -217,7 +217,7 @@ $('#ckf').addEventListener('submit', e => {
 /* ---------- Avvio ---------- */
 observe(document);
 renderCart();
-fetch('data/prodotti.json')
+fetch('json/prodotti.json')
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(d => { S.prodotti = d; S.cart = S.cart.filter(i => prod(i.id)); save(); view(); renderCart(); })
   .catch(() => { $('#catalogo-grid').innerHTML = '<p class="vuoto">Impossibile caricare il catalogo. Apri il sito tramite un server locale (es. estensione Live Server o "python3 -m http.server"): fetch non funziona da file://.</p>'; });
