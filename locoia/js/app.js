@@ -81,9 +81,9 @@ document.addEventListener('mouseout', e => {
   if (b && !b.contains(e.relatedTarget)) b.style.transform = '';
 });
 
-const img = p => `<img src="${p.immagine}" alt="${p.nome}" loading="lazy" onerror="this.onerror=null;this.src='img/placeholder.svg'">`;
+const img = (p, alt = p.nome) => `<img src="${p.immagine}" alt="${alt}" loading="lazy" onerror="this.onerror=null;this.src='img/placeholder.svg'">`;
 const meta = p => p.categoria + (p.tostatura !== 'N/A' ? ', tostatura ' + p.tostatura.toLowerCase() : '');
-const cardHTML = (p, i) => `<div class="cell reveal" style="--d:${(i % 4) * .07}s"><article class="card" tabindex="0" role="button" data-id="${p.id}" aria-label="Dettagli di ${p.nome}"><div class="ph">${img(p)}${p.disponibile ? '' : '<span class="tag">Esaurito</span>'}</div><div class="cb"><p class="cat-l">${meta(p)}</p><h3>${p.nome}</h3><p class="note">${p.note_degustazione}</p><p class="pr">${eur(p.prezzo)}</p></div></article></div>`;
+const cardHTML = (p, i) => `<div class="cell reveal" style="--d:${(i % 4) * .07}s"><article class="card" tabindex="0" role="button" data-id="${p.id}" aria-label="Dettagli di ${p.nome}"><div class="ph">${img(p, '')}${p.disponibile ? '' : '<span class="tag">Esaurito</span>'}</div><div class="cb"><p class="cat-l">${meta(p)}</p><h3>${p.nome}</h3><p class="note">${p.note_degustazione}</p><p class="pr">${eur(p.prezzo)}</p></div></article></div>`;
 
 function view() {
   const q = S.q.trim().toLowerCase();
