@@ -69,3 +69,4 @@ Ogni prodotto in `locoia/json/prodotti.json` ha questi campi:
 
 - federicomomi-bit
 - kevin.zhao
+- giovanniridolfo
