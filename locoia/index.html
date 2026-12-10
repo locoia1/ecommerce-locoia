@@ -7,6 +7,12 @@
 <meta name="description" content="Specialty coffee tostato a piccoli lotti, accessori per l'estrazione e box degustazione.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="Locoia Roasters — Torrefazione artigianale e specialty coffee">
+<meta property="og:description" content="Specialty coffee tostato a piccoli lotti, accessori per l'estrazione e box degustazione.">
+<meta property="og:image" content="https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&amp;fit=crop&amp;w=1200&amp;q=80">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -40,7 +46,7 @@
       <div class="stats">
         <div class="reveal" style="--d:.1s"><b data-count="212" data-suffix="°C">0</b><span>temperatura al primo crack</span></div>
         <div class="reveal" style="--d:.2s"><b data-count="12" data-suffix=" min">0</b><span>durata media di un profilo</span></div>
-        <div class="reveal" style="--d:.3s"><b data-count="9" data-suffix=" origini">0</b><span>selezionate ogni stagione</span></div>
+        <div class="reveal" style="--d:.3s"><b data-count="4" data-suffix=" origini">0</b><span>selezionate ogni stagione</span></div>
       </div>
     </div>
   </section>
@@ -56,13 +62,14 @@
     <div id="catalogo-grid" class="grid" aria-live="polite"></div>
   </section>
 </main>
-<footer class="ft">Locoia Roasters — torrefazione artigianale. Progetto scolastico, nessun ordine reale viene elaborato.</footer>
+<footer class="ft">Locoia Roasters — torrefazione artigianale. Progetto scolastico di federicomomi-bit, kevin.zhao e giovanniridolfo: nessun ordine reale viene elaborato.</footer>
 
 <div class="ov" id="ov"></div>
 
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Carrello">
   <div class="dh"><h2>Il tuo carrello</h2><button class="x" data-close aria-label="Chiudi il carrello">×</button></div>
   <div class="ship"><p id="ship"></p><div class="bar2" id="bar"><i></i></div></div>
+  <p class="promo" id="promo">Iscriviti e ricevi il 10% di sconto sul primo ordine. <button class="lnk" id="promo-go">Iscriviti ora</button></p>
   <ul class="cl" id="ci"></ul>
   <div class="df">
     <p class="row"><span>Subtotale</span><b id="sub"></b></p>
@@ -92,7 +99,7 @@
   </div>
   <div id="ck-ok" hidden>
     <svg class="chk" viewBox="0 0 80 80" width="96" height="96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="40" r="36"/><path d="M24 41l11 11 21-24"/></svg>
-    <h2>Ordine confermato</h2><p>Grazie! Il tuo numero d'ordine è <b id="ck-n"></b>. Riceverai una mail di conferma.</p>
+    <h2>Ordine confermato</h2><p>Grazie! Il tuo numero d'ordine è <b id="ck-n"></b>. Questo è un sito dimostrativo: l'ordine non viene spedito e non riceverai email.</p><p class="dsc" id="ck-save" hidden></p>
     <button class="btn magnetic" data-close>Torna al negozio</button>
   </div>
 </div>
@@ -109,6 +116,7 @@
   <div id="is-ok" hidden>
     <h2>Benvenuto<span id="is-n"></span></h2><p id="is-msg"></p>
     <button class="btn magnetic" data-close>Torna al negozio</button>
+    <p><button class="lnk" id="is-out">Annulla iscrizione</button></p>
   </div>
 </div>
 <script src="js/app.js" defer></script>
