@@ -116,6 +116,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1}
 #ck-ok p,#is-ok p{color:var(--mut);margin:.8rem 0 1.8rem}
 .row.dsc,.sumline.dsc{color:var(--g)}
 .sumline.dsc{margin-top:-1rem}
+#ck-ok .dsc{color:var(--g);margin-top:-1rem}
 .chk{color:var(--g);margin:0 auto 1rem}
 .chk circle{stroke-dasharray:226;stroke-dashoffset:226;animation:dr .9s var(--ease) forwards}
 .chk path{stroke-dasharray:60;stroke-dashoffset:60;animation:dr .6s .5s var(--ease) forwards}

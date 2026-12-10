@@ -212,7 +212,10 @@ $('#ckf').addEventListener('submit', e => {
   const res = $$('#ckf [name]').map(el => { el.dataset.t = '1'; return chk(el); });
   if (res.includes(false)) { const bad = $('#ckf .ko input,#ckf .ko select'); if (bad) bad.focus(); return; }
   $('#ck-n').textContent = 'LR-' + Date.now().toString(36).toUpperCase();
-  if (disc()) { S.user.usato = true; saveUser(); renderUser(); }
+  const d = disc();
+  $('#ck-save').hidden = !d;
+  $('#ck-save').textContent = `Hai risparmiato ${eur(d)} con lo sconto di benvenuto.`;
+  if (d) { S.user.usato = true; saveUser(); renderUser(); }
   S.cart = []; save(); renderCart();
   $('#ck-form-wrap').hidden = true; $('#ck-ok').hidden = false;
   e.target.reset();
