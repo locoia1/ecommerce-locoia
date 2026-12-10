@@ -127,7 +127,7 @@ function closeAll() {
 function openProduct(id) {
   const p = prod(id); if (!p) return;
   const lab = p.categoria === 'Accessori' ? 'Variante' : 'Macinatura';
-  $('#pm-body').innerHTML = `<div class="pi">${img(p)}</div><div class="pt"><p class="cat-l">${meta(p)}</p><h2>${esc(p.nome)}</h2><p>${esc(p.descrizione)}</p><dl><dt>Note di degustazione</dt><dd>${esc(p.note_degustazione)}</dd></dl><label class="f"><span>${lab}</span><select id="pv">${p.varianti.map(v => `<option>${esc(v)}</option>`).join('')}</select></label><p class="pr big">${eur(p.prezzo)}</p><button class="btn magnetic" id="padd" data-id="${p.id}" ${p.disponibile ? '' : 'disabled'}>${p.disponibile ? 'Aggiungi al carrello' : 'Non disponibile'}</button></div>`;
+  $('#pm-body').innerHTML = `<div class="pi">${img(p)}</div><div class="pt"><p class="cat-l">${meta(p)}</p><h2>${esc(p.nome)}</h2><p>${esc(p.descrizione)}</p><dl><dt>Note di degustazione</dt><dd>${esc(p.note_degustazione)}</dd></dl><label class="f"><span>${lab}</span><select id="pv">${p.varianti.map(v => `<option>${esc(v)}</option>`).join('')}</select></label><label class="f"><span>Quantità</span><input id="pq" type="number" min="1" max="${MAXQ}" value="1" inputmode="numeric"></label><p class="pr big">${eur(p.prezzo)}</p><button class="btn magnetic" id="padd" data-id="${p.id}" ${p.disponibile ? '' : 'disabled'}>${p.disponibile ? 'Aggiungi al carrello' : 'Non disponibile'}</button></div>`;
   openEl('#pm');
 }
 
@@ -138,9 +138,10 @@ const net = () => sub() - disc();
 const shipping = () => { const s = net(); return s > 0 && s < FREE ? SHIP : 0; };
 const total = () => net() + shipping();
 
-function add(id, v) {
+function add(id, v, q = 1) {
+  q = Math.min(Math.max(Math.floor(q) || 1, 1), MAXQ);
   const it = S.cart.find(x => x.id === id && x.v === v);
-  it ? it.q = Math.min(it.q + 1, MAXQ) : S.cart.push({ id, v, q: 1 });
+  it ? it.q = Math.min(it.q + q, MAXQ) : S.cart.push({ id, v, q });
   save(); renderCart();
 }
 function renderCart() {
@@ -169,7 +170,7 @@ document.addEventListener('click', e => {
   const fb = t.closest('.fb');
   if (fb) { S.cat = fb.dataset.c; $$('.fb').forEach(x => x.classList.toggle('on', x === fb)); ind(fb); return view(); }
   const pa = t.closest('#padd');
-  if (pa) { add(+pa.dataset.id, $('#pv').value); closeAll(); return openEl('#drawer'); }
+  if (pa) { add(+pa.dataset.id, $('#pv').value, +$('#pq').value); closeAll(); return openEl('#drawer'); }
   if (t.closest('#cartbtn')) return openEl('#drawer');
   if (t.closest('#subbtn')) return openEl('#is');
   if (t.closest('#is-out')) return logout();
