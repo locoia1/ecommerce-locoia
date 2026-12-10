@@ -173,6 +173,8 @@ document.addEventListener('click', e => {
   if (t.closest('#subbtn')) return openEl('#is');
   if (t.closest('#go')) {
     $('#ck-tot').textContent = eur(total());
+    $('#ck-dsc').hidden = !disc();
+    $('#ck-dsc').textContent = `Sconto benvenuto del 10% applicato: −${eur(disc())}`;
     $('#ck-form-wrap').hidden = false; $('#ck-ok').hidden = true;
     closeAll(); return openEl('#ck');
   }
