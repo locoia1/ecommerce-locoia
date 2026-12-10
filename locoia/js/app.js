@@ -145,7 +145,7 @@ function renderCart() {
   $('#ci').innerHTML = S.cart.length ? S.cart.map((i, k) => {
     const p = prod(i.id); if (!p) return '';
     return `<li class="ci"><img src="${p.immagine}" alt="" onerror="this.style.visibility='hidden'"><div><h4>${p.nome}</h4><p>${i.v}</p><div class="qty"><button data-a="dec" data-k="${k}" aria-label="Diminuisci quantità">−</button><span>${i.q}</span><button data-a="inc" data-k="${k}" aria-label="Aumenta quantità">+</button></div></div><div class="r"><b>${eur(p.prezzo * i.q)}</b><button class="lnk" data-a="del" data-k="${k}">Rimuovi</button></div></li>`;
-  }).join('') : '<li class="vuoto">Il carrello è vuoto. Scegli un caffè dal catalogo.</li>';
+  }).join('') : '<li class="vuoto">Il carrello è vuoto. Scegli un caffè dal catalogo.<br><a class="btn" href="#catalogo" data-close>Vai al catalogo</a></li>';
   const d = disc(), miss = FREE - net();
   $('#bar i').style.width = Math.min(net() / FREE * 100, 100) + '%';
   $('#ship').textContent = s === 0 ? `Spedizione gratuita da ${eur(FREE)}` : miss > 0 ? `Ti mancano ${eur(miss)} per la spedizione gratuita` : 'Spedizione gratuita sbloccata';

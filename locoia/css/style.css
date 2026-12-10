@@ -131,6 +131,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1}
 .bar2 i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--c),var(--g));transition:width .8s var(--ease)}
 .promo{margin:0 1.5rem 1rem;padding:.7rem 1rem;border:1px solid rgba(217,119,6,.4);border-radius:12px;font-size:.85rem}
 .promo .lnk{color:var(--g);font-size:inherit}
+.cl .vuoto .btn{margin-top:1.2rem;padding:.8rem 1.6rem}
 .cl{flex:1;overflow:auto;list-style:none;padding:0 1.5rem}
 .ci{display:flex;gap:1rem;padding:1rem 0;border-top:1px solid var(--ln)}
 .ci img{width:64px;height:80px;object-fit:cover;border-radius:10px;background:#2b2520}
