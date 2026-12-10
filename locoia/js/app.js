@@ -91,7 +91,7 @@ const cardHTML = (p, i) => `<div class="cell reveal" style="--d:${(i % 4) * .07}
 
 function view() {
   const q = S.q.trim().toLowerCase();
-  const l = S.prodotti.filter(p => (S.cat === 'Tutti' || p.categoria === S.cat) &&
+  const l = S.prodotti.filter(p => (S.cat === 'Tutti' || p.categoria === S.cat) && (!S.disp || p.disponibile) &&
     (p.nome + ' ' + p.note_degustazione + ' ' + p.descrizione).toLowerCase().includes(q));
   if (S.sort === 'asc') l.sort((a, b) => a.prezzo - b.prezzo);
   if (S.sort === 'desc') l.sort((a, b) => b.prezzo - a.prezzo);
@@ -111,6 +111,7 @@ $('#q').addEventListener('input', e => {
   if (top > innerHeight / 2 || top < -innerHeight) $('#catalogo').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
 });
 $('#ord').addEventListener('change', e => { S.sort = e.target.value; view(); });
+$('#disp').addEventListener('change', e => { S.disp = e.target.checked; view(); });
 
 let lastF = null;
 function openEl(s) {

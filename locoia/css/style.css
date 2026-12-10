@@ -67,6 +67,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1}
 .fb{position:relative;z-index:1;padding:.55rem 1.3rem;border-radius:99px;transition:color .3s}
 .fb.on{color:#0d0c0b;font-weight:600}
 .ord select{padding:.7rem 1.2rem;border-radius:99px;border:1px solid var(--ln);background:transparent}
+.disp{display:flex;align-items:center;gap:.5rem;color:var(--mut);font-size:.9rem;cursor:pointer}
+.disp input{accent-color:var(--g);width:18px;height:18px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.5rem}
 .vuoto{grid-column:1/-1;color:var(--mut);padding:3rem 0;text-align:center}
 .cell{perspective:900px}
