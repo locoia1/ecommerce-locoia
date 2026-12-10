@@ -12,7 +12,6 @@ const save = () => { try { localStorage.setItem('locoia_cart', JSON.stringify(S.
 const saveUser = () => { try { localStorage.setItem('locoia_user', JSON.stringify(S.user)); } catch {} };
 const prod = id => S.prodotti.find(p => p.id === id);
 
-/* ---------- Scroll engine: reveal + contatori ---------- */
 const io = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
 }), { threshold: .12 });
@@ -31,7 +30,6 @@ const cio = new IntersectionObserver(es => es.forEach(e => {
 }), { threshold: .6 });
 $$('[data-count]').forEach(el => cio.observe(el));
 
-/* ---------- Hero 3D + parallasse (un solo loop rAF) ---------- */
 const m = { x: 0, y: 0, cx: 0, cy: 0 };
 let sy = scrollY;
 const bag = $('#bag'), front = $('#front'), r1 = $('#r1'), r2 = $('#r2'), par = $$('[data-speed]');
@@ -56,7 +54,6 @@ addEventListener('scroll', () => { sy = scrollY; $('#hd').classList.toggle('sc',
   requestAnimationFrame(loop);
 })();
 
-/* ---------- Tilt + spotlight ---------- */
 function tilt(el, max = 10) {
   let raf = 0, ev;
   el.addEventListener('mousemove', e => {
@@ -73,7 +70,6 @@ function tilt(el, max = 10) {
   el.addEventListener('mouseleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
 }
 
-/* ---------- Pulsanti magnetici ---------- */
 document.addEventListener('mousemove', e => {
   const b = e.target.closest && e.target.closest('.magnetic');
   if (!b || reduce) return;
@@ -85,7 +81,6 @@ document.addEventListener('mouseout', e => {
   if (b && !b.contains(e.relatedTarget)) b.style.transform = '';
 });
 
-/* ---------- Catalogo ---------- */
 const img = p => `<img src="${p.immagine}" alt="${p.nome}" loading="lazy" onerror="this.remove()">`;
 const meta = p => p.categoria + (p.tostatura !== 'N/A' ? ', tostatura ' + p.tostatura.toLowerCase() : '');
 const cardHTML = (p, i) => `<div class="cell reveal" style="--d:${(i % 4) * .07}s"><article class="card" tabindex="0" role="button" data-id="${p.id}" aria-label="Dettagli di ${p.nome}"><div class="ph">${img(p)}${p.disponibile ? '' : '<span class="tag">Esaurito</span>'}</div><div class="cb"><p class="cat-l">${meta(p)}</p><h3>${p.nome}</h3><p class="note">${p.note_degustazione}</p><p class="pr">${eur(p.prezzo)}</p></div></article></div>`;
@@ -108,7 +103,6 @@ addEventListener('load', placeInd);
 $('#q').addEventListener('input', e => { S.q = e.target.value; view(); });
 $('#ord').addEventListener('change', e => { S.sort = e.target.value; view(); });
 
-/* ---------- Overlay / modali ---------- */
 let lastF = null;
 function openEl(s) {
   const el = $(s);
@@ -129,7 +123,6 @@ function openProduct(id) {
   openEl('#pm');
 }
 
-/* ---------- Carrello ---------- */
 const count = () => S.cart.reduce((a, i) => a + i.q, 0);
 const sub = () => S.cart.reduce((a, i) => a + i.q * (prod(i.id) ? prod(i.id).prezzo : 0), 0);
 const disc = () => S.user && !S.user.usato ? Math.round(sub() * SCONTO * 100) / 100 : 0;
@@ -160,7 +153,6 @@ function renderCart() {
   $('#go').disabled = !n;
 }
 
-/* ---------- Click globali ---------- */
 document.addEventListener('click', e => {
   const t = e.target;
   if (t.closest('[data-close]') || t.id === 'ov') return closeAll();
@@ -195,7 +187,6 @@ document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('card')) { e.preventDefault(); openProduct(+e.target.dataset.id); }
 });
 
-/* ---------- Checkout: validazione in tempo reale ---------- */
 const R = {
   nome: [v => v.trim().length >= 3, 'Inserisci nome e cognome'],
   email: [v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), 'Inserisci un indirizzo email valido'],
@@ -245,7 +236,6 @@ $('#isf').addEventListener('submit', e => {
   saveUser(); renderUser(); renderCart();
 });
 
-/* ---------- Avvio ---------- */
 observe(document);
 renderUser();
 renderCart();
