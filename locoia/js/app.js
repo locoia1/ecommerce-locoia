@@ -93,6 +93,7 @@ function view() {
   const q = S.q.trim().toLowerCase();
   const l = S.prodotti.filter(p => (S.cat === 'Tutti' || p.categoria === S.cat) && (!S.disp || p.disponibile) &&
     (p.nome + ' ' + p.note_degustazione + ' ' + p.descrizione).toLowerCase().includes(q));
+  if (S.sort === 'default') l.sort((a, b) => b.disponibile - a.disponibile);
   if (S.sort === 'asc') l.sort((a, b) => a.prezzo - b.prezzo);
   if (S.sort === 'desc') l.sort((a, b) => b.prezzo - a.prezzo);
   if (S.sort === 'nome') l.sort((a, b) => a.nome.localeCompare(b.nome, 'it'));
