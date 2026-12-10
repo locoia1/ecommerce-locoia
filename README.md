@@ -23,3 +23,6 @@ Il progetto è sviluppato interamente senza l'ausilio di framework esterni, segu
      python -m http.server 8000 --directory locoia
      ```
      e aprire http://localhost:8000 nel browser.
+
+## Test
+Con il server locale avviato, aprire `test.html` (per esempio http://localhost:8000/test.html): la pagina controlla in automatico i calcoli del carrello, lo sconto iscritti, la spedizione gratuita, il limite di quantità e il controllo dei prodotti, e mostra quanti test sono superati.
