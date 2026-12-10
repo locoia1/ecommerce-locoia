@@ -165,6 +165,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1}
   .subbtn{margin-left:auto}
   .sr{order:3;flex-basis:100%;margin:0}
   .hero{padding-top:9rem}
+  .fb{padding:.55rem .9rem}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
