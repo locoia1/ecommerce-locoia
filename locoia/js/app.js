@@ -35,24 +35,23 @@ let sy = scrollY;
 const bag = $('#bag'), front = $('#front'), r1 = $('#r1'), r2 = $('#r2'), par = $$('[data-speed]');
 addEventListener('mousemove', e => { m.x = e.clientX / innerWidth - .5; m.y = e.clientY / innerHeight - .5; }, { passive: true });
 addEventListener('scroll', () => { sy = scrollY; $('#hd').classList.toggle('sc', sy > 40); }, { passive: true });
-(function loop() {
+function loop() {
   m.cx += (m.x - m.cx) * .08; m.cy += (m.y - m.cy) * .08;
-  if (!reduce) {
-    if (sy < innerHeight * 2) {
-      bag.style.transform = `translate3d(0,${-sy * .1}px,0) rotateX(${-m.cy * 22 - 8}deg) rotateY(${m.cx * 50 + sy * .16 - 22}deg)`;
-      front.style.setProperty('--mx', (m.cx + .5) * 100 + '%');
-      front.style.setProperty('--my', (m.cy + .5) * 100 + '%');
-      r1.style.transform = `translate3d(${-m.cx * 70}px,${-m.cy * 50}px,0) rotateX(${68 + m.cy * 20}deg)`;
-      r2.style.transform = `translate3d(${m.cx * 40}px,${m.cy * 30}px,0) rotateX(${74 - m.cy * 15}deg) rotateZ(${sy * .05}deg)`;
-    }
-    par.forEach(el => {
-      const r = el.closest('section').getBoundingClientRect();
-      if (r.bottom < 0 || r.top > innerHeight) return;
-      el.style.transform = `translate3d(0,${(-r.top * el.dataset.speed).toFixed(1)}px,0)`;
-    });
+  if (sy < innerHeight * 2) {
+    bag.style.transform = `translate3d(0,${-sy * .1}px,0) rotateX(${-m.cy * 22 - 8}deg) rotateY(${m.cx * 50 + sy * .16 - 22}deg)`;
+    front.style.setProperty('--mx', (m.cx + .5) * 100 + '%');
+    front.style.setProperty('--my', (m.cy + .5) * 100 + '%');
+    r1.style.transform = `translate3d(${-m.cx * 70}px,${-m.cy * 50}px,0) rotateX(${68 + m.cy * 20}deg)`;
+    r2.style.transform = `translate3d(${m.cx * 40}px,${m.cy * 30}px,0) rotateX(${74 - m.cy * 15}deg) rotateZ(${sy * .05}deg)`;
   }
+  par.forEach(el => {
+    const r = el.closest('section').getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    el.style.transform = `translate3d(0,${(-r.top * el.dataset.speed).toFixed(1)}px,0)`;
+  });
   requestAnimationFrame(loop);
-})();
+}
+if (!reduce) loop();
 
 function tilt(el, max = 10) {
   let raf = 0, ev;
