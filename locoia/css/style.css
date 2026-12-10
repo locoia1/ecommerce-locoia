@@ -10,6 +10,9 @@ select option{background:var(--sf)}
 :focus-visible{outline:2px solid var(--g);outline-offset:3px}
 h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.skip{position:fixed;top:-5rem;left:1rem;z-index:100;padding:.7rem 1.2rem;border-radius:99px;background:var(--g);color:#0d0c0b;font-weight:600;text-decoration:none;transition:top .3s}
+.skip:focus{top:1rem}
+main:focus{outline:0}
 
 .hd{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;gap:1.5rem;padding:.9rem clamp(1rem,4vw,3.5rem);background:rgba(13,12,11,.5);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--ln);transition:background .4s}
 .hd.sc{background:rgba(13,12,11,.82)}
@@ -67,6 +70,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1}
 .fb{position:relative;z-index:1;padding:.55rem 1.3rem;border-radius:99px;transition:color .3s}
 .fb.on{color:#0d0c0b;font-weight:600}
 .ord select{padding:.7rem 1.2rem;border-radius:99px;border:1px solid var(--ln);background:transparent}
+.disp{display:flex;align-items:center;gap:.5rem;color:var(--mut);font-size:.9rem;cursor:pointer}
+.disp input{accent-color:var(--g);width:18px;height:18px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.5rem}
 .vuoto{grid-column:1/-1;color:var(--mut);padding:3rem 0;text-align:center}
 .cell{perspective:900px}
@@ -117,6 +122,10 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1}
 .row.dsc,.sumline.dsc{color:var(--g)}
 .sumline.dsc{margin-top:-1rem}
 #ck-ok .dsc{color:var(--g);margin-top:-1rem}
+.riep{list-style:none;padding:0;margin:0 0 1.8rem;text-align:left;font-size:.9rem}
+.riep li{display:flex;justify-content:space-between;gap:1rem;padding:.5rem 0;border-top:1px solid var(--ln)}
+.riep small{color:var(--mut)}
+.riep .tot{font-weight:600}
 .chk{color:var(--g);margin:0 auto 1rem}
 .chk circle{stroke-dasharray:226;stroke-dashoffset:226;animation:dr .9s var(--ease) forwards}
 .chk path{stroke-dasharray:60;stroke-dashoffset:60;animation:dr .6s .5s var(--ease) forwards}

@@ -1,4 +1,3 @@
-# ecommerce-locoia
 # Locoia Roasters — Specialty Coffee E-Commerce
 
 Progetto di sviluppo web per la realizzazione di un e-commerce di nicchia dedicato alla torrefazione artigianale e alla vendita di caffè specialty, accessori per l'estrazione e box degustazione.
@@ -15,5 +14,15 @@ Il progetto è sviluppato interamente senza l'ausilio di framework esterni, segu
 ## Istruzioni per l'avvio in locale
 1. Clonare il repository sul proprio computer:
    ```bash
-   git clone [https://github.com/federicomomi-bit/ecommerce-locoia.git](https://github.com/federicomomi-bit/ecommerce-locoia.git)
-   
+   git clone https://github.com/locoia1/ecommerce-locoia.git
+   ```
+2. Avviare un server locale nella cartella `locoia`, perché il catalogo viene caricato con `fetch` e non funziona aprendo `index.html` con doppio clic:
+   * **Visual Studio Code:** estensione *Live Server*, poi tasto destro su `locoia/index.html` → *Open with Live Server*;
+   * **Python:**
+     ```bash
+     python -m http.server 8000 --directory locoia
+     ```
+     e aprire http://localhost:8000 nel browser.
+
+## Test
+Con il server locale avviato, aprire `test.html` (per esempio http://localhost:8000/test.html): la pagina controlla in automatico i calcoli del carrello, lo sconto iscritti, la spedizione gratuita, il limite di quantità e il controllo dei prodotti, e mostra quanti test sono superati.

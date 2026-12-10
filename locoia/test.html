@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test — Locoia Roasters</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;background:#0d0c0b;color:#f5f2eb;max-width:760px;margin:2rem auto;padding:0 1rem}
+h1{font-weight:600}
+#riassunto{font-size:1.2rem;font-weight:600}
+li{margin:.3rem 0}
+.ok{color:#6fcf87}
+.ko{color:#e07a68}
+iframe{width:1px;height:1px;border:0;position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<h1>Test del negozio</h1>
+<p>Questa pagina apre il sito in un riquadro nascosto e controlla i calcoli di <code>js/app.js</code>. Carrello e iscrizione salvati nel browser vengono ripristinati alla fine.</p>
+<p id="riassunto">Test in corso…</p>
+<ul id="esiti"></ul>
+<iframe id="sito" src="index.html" title="Sito sotto test"></iframe>
+<script>
+'use strict';
+const esiti = document.getElementById('esiti');
+const risultati = [];
+function verifica(nome, ottenuto, atteso) {
+  const ok = JSON.stringify(ottenuto) === JSON.stringify(atteso);
+  risultati.push(ok);
+  const li = document.createElement('li');
+  li.className = ok ? 'ok' : 'ko';
+  li.textContent = (ok ? '✔ ' : '✘ ') + nome + (ok ? '' : ` — atteso ${JSON.stringify(atteso)}, ottenuto ${JSON.stringify(ottenuto)}`);
+  esiti.append(li);
+}
+const euro = n => Math.round(n * 100) / 100;
+
+document.getElementById('sito').addEventListener('load', async e => {
+  const w = e.target.contentWindow, run = s => w.eval(s);
+  for (let i = 0; i < 50 && !run('S.prodotti.length'); i++) await new Promise(r => setTimeout(r, 100));
+  const copia = { cart: w.localStorage.getItem('locoia_cart'), user: w.localStorage.getItem('locoia_user') };
+  try {
+    verifica('Il catalogo carica 10 prodotti', run('S.prodotti.length'), 10);
+
+    run("S.user = null; S.cart = [{ id: 1, v: 'In grani', q: 1 }]");
+    verifica('Subtotale di 1 caffè da 18,50 €', euro(run('sub()')), 18.5);
+    verifica('Spedizione 4,90 € sotto i 50 €', run('shipping()'), 4.9);
+    verifica('Totale senza iscrizione', euro(run('total()')), 23.4);
+
+    run("S.user = { nome: 'Test', email: 't@example.com', usato: false }");
+    verifica('Sconto del 10% per un iscritto', run('disc()'), 1.85);
+    verifica('Totale con sconto', euro(run('total()')), 21.55);
+
+    run('S.user.usato = true');
+    verifica('Nessuno sconto dopo il primo ordine', run('disc()'), 0);
+
+    run("S.user.usato = false; S.cart = [{ id: 1, v: 'In grani', q: 3 }]");
+    verifica('Sconto su 55,50 €', run('disc()'), 5.55);
+    verifica('Spedizione calcolata sull\'importo scontato (49,95 €)', run('shipping()'), 4.9);
+
+    run("S.user = null; S.cart = [{ id: 7, v: 'Nero', q: 1 }]");
+    verifica('Spedizione gratuita da 50 €', run('shipping()'), 0);
+
+    run("S.cart = []; add(1, 'In grani', 15)");
+    verifica('La quantità aggiunta si ferma a 10', run('S.cart[0].q'), 10);
+    run("add(1, 'In grani', 3)");
+    verifica('Aggiungere ancora non supera 10', run('S.cart[0].q'), 10);
+    run("add(1, 'In grani', 'abc')");
+    verifica('Una quantità non valida non rompe il carrello', run('S.cart[0].q'), 10);
+
+    verifica('I caratteri speciali vengono convertiti', run(`esc('<b>"Caffè" & tè</b>')`), '&lt;b&gt;&quot;Caffè&quot; &amp; tè&lt;/b&gt;');
+
+    const buono = run('S.prodotti[0]');
+    verifica('Un prodotto completo è valido', run('valido(S.prodotti[0])'), true);
+    const prova = (fn, dato) => run(`${fn}(${JSON.stringify(dato)})`);
+    verifica('Un prodotto senza prezzo viene scartato', prova('valido', { ...buono, prezzo: undefined }), false);
+    verifica('Un prodotto senza varianti viene scartato', prova('valido', { ...buono, varianti: [] }), false);
+    verifica('Un elenco con un prodotto rotto tiene solo quelli validi', prova('carica', [buono, { id: 99 }]).length, 1);
+  } catch (err) {
+    verifica('Errore durante i test: ' + err.message, false, true);
+  } finally {
+    for (const [k, v] of Object.entries(copia)) v === null ? w.localStorage.removeItem('locoia_' + k) : w.localStorage.setItem('locoia_' + k, v);
+  }
+  const passati = risultati.filter(Boolean).length;
+  const r = document.getElementById('riassunto');
+  r.textContent = `${passati} su ${risultati.length} test superati`;
+  r.className = passati === risultati.length ? 'ok' : 'ko';
+});
+</script>
+</body>
+</html>

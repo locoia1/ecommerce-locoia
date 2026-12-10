@@ -91,10 +91,12 @@ const cardHTML = (p, i) => `<div class="cell reveal" style="--d:${(i % 4) * .07}
 
 function view() {
   const q = S.q.trim().toLowerCase();
-  const l = S.prodotti.filter(p => (S.cat === 'Tutti' || p.categoria === S.cat) &&
+  const l = S.prodotti.filter(p => (S.cat === 'Tutti' || p.categoria === S.cat) && (!S.disp || p.disponibile) &&
     (p.nome + ' ' + p.note_degustazione + ' ' + p.descrizione).toLowerCase().includes(q));
+  if (S.sort === 'default') l.sort((a, b) => b.disponibile - a.disponibile);
   if (S.sort === 'asc') l.sort((a, b) => a.prezzo - b.prezzo);
   if (S.sort === 'desc') l.sort((a, b) => b.prezzo - a.prezzo);
+  if (S.sort === 'nome') l.sort((a, b) => a.nome.localeCompare(b.nome, 'it'));
   const g = $('#catalogo-grid');
   g.innerHTML = l.length ? l.map(cardHTML).join('') : '<p class="vuoto">Nessun prodotto trovato. Prova un altro termine o cambia categoria.</p>';
   $$('.card', g).forEach(c => tilt(c));
@@ -110,6 +112,7 @@ $('#q').addEventListener('input', e => {
   if (top > innerHeight / 2 || top < -innerHeight) $('#catalogo').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
 });
 $('#ord').addEventListener('change', e => { S.sort = e.target.value; view(); });
+$('#disp').addEventListener('change', e => { S.disp = e.target.checked; view(); });
 
 let lastF = null;
 function openEl(s) {
@@ -121,14 +124,16 @@ function openEl(s) {
 function closeAll() {
   $$('.modal.open,.drawer.open,.ov.open').forEach(e => e.classList.remove('open'));
   document.body.classList.remove('lock');
+  if (/^#prodotto-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   if (lastF && lastF.focus) lastF.focus({ preventScroll: true });
 }
 
 function openProduct(id) {
   const p = prod(id); if (!p) return;
   const lab = p.categoria === 'Accessori' ? 'Variante' : 'Macinatura';
-  $('#pm-body').innerHTML = `<div class="pi">${img(p)}</div><div class="pt"><p class="cat-l">${meta(p)}</p><h2>${esc(p.nome)}</h2><p>${esc(p.descrizione)}</p><dl><dt>Note di degustazione</dt><dd>${esc(p.note_degustazione)}</dd></dl><label class="f"><span>${lab}</span><select id="pv">${p.varianti.map(v => `<option>${esc(v)}</option>`).join('')}</select></label><p class="pr big">${eur(p.prezzo)}</p><button class="btn magnetic" id="padd" data-id="${p.id}" ${p.disponibile ? '' : 'disabled'}>${p.disponibile ? 'Aggiungi al carrello' : 'Non disponibile'}</button></div>`;
+  $('#pm-body').innerHTML = `<div class="pi">${img(p)}</div><div class="pt"><p class="cat-l">${meta(p)}</p><h2>${esc(p.nome)}</h2><p>${esc(p.descrizione)}</p><dl><dt>Note di degustazione</dt><dd>${esc(p.note_degustazione)}</dd></dl><label class="f"><span>${lab}</span><select id="pv">${p.varianti.map(v => `<option>${esc(v)}</option>`).join('')}</select></label><label class="f"><span>Quantità</span><input id="pq" type="number" min="1" max="${MAXQ}" value="1" inputmode="numeric"></label><p class="pr big">${eur(p.prezzo)}</p><button class="btn magnetic" id="padd" data-id="${p.id}" ${p.disponibile ? '' : 'disabled'}>${p.disponibile ? 'Aggiungi al carrello' : 'Non disponibile'}</button></div>`;
   openEl('#pm');
+  history.replaceState(null, '', '#prodotto-' + p.id);
 }
 
 const count = () => S.cart.reduce((a, i) => a + i.q, 0);
@@ -138,10 +143,14 @@ const net = () => sub() - disc();
 const shipping = () => { const s = net(); return s > 0 && s < FREE ? SHIP : 0; };
 const total = () => net() + shipping();
 
-function add(id, v) {
+function add(id, v, q = 1) {
+  q = Math.min(Math.max(Math.floor(q) || 1, 1), MAXQ);
   const it = S.cart.find(x => x.id === id && x.v === v);
-  it ? it.q = Math.min(it.q + 1, MAXQ) : S.cart.push({ id, v, q: 1 });
+  it ? it.q = Math.min(it.q + q, MAXQ) : S.cart.push({ id, v, q });
   save(); renderCart();
+  const a = $('#annuncio');
+  a.textContent = '';
+  setTimeout(() => { a.textContent = `${prod(id).nome} aggiunto al carrello`; }, 100);
 }
 function renderCart() {
   const n = count(), s = sub(), b = $('#badge');
@@ -167,9 +176,9 @@ document.addEventListener('click', e => {
   if (t.closest('[data-close]') || t.id === 'ov') return closeAll();
   const c = t.closest('.card'); if (c) return openProduct(+c.dataset.id);
   const fb = t.closest('.fb');
-  if (fb) { S.cat = fb.dataset.c; $$('.fb').forEach(x => x.classList.toggle('on', x === fb)); ind(fb); return view(); }
+  if (fb) { S.cat = fb.dataset.c; $$('.fb').forEach(x => { x.classList.toggle('on', x === fb); x.setAttribute('aria-pressed', x === fb); }); ind(fb); return view(); }
   const pa = t.closest('#padd');
-  if (pa) { add(+pa.dataset.id, $('#pv').value); closeAll(); return openEl('#drawer'); }
+  if (pa) { add(+pa.dataset.id, $('#pv').value, +$('#pq').value); closeAll(); return openEl('#drawer'); }
   if (t.closest('#cartbtn')) return openEl('#drawer');
   if (t.closest('#subbtn')) return openEl('#is');
   if (t.closest('#is-out')) return logout();
@@ -210,7 +219,9 @@ const R = {
   nome: [v => v.trim().length >= 3, 'Inserisci nome e cognome'],
   email: [v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), 'Inserisci un indirizzo email valido'],
   indirizzo: [v => v.trim().length >= 6, 'Inserisci via e numero civico'],
+  citta: [v => v.trim().length >= 2, 'Inserisci la città'],
   cap: [v => /^\d{5}$/.test(v), 'Il CAP deve avere 5 cifre'],
+  provincia: [v => /^[A-Z]{2}$/.test(v), 'Scrivi la sigla di 2 lettere, es. TN'],
   pagamento: [v => !!v, 'Scegli un metodo di pagamento']
 };
 function chk(el) {
@@ -223,6 +234,7 @@ function chk(el) {
 $$('#ckf,#isf').forEach(f => f.addEventListener('input', e => {
   const el = e.target; if (!R[el.name]) return;
   if (el.name === 'cap') el.value = el.value.replace(/\D/g, '').slice(0, 5);
+  if (el.name === 'provincia') el.value = el.value.replace(/[^a-z]/gi, '').toUpperCase().slice(0, 2);
   el.dataset.t = '1'; chk(el);
 }));
 $('#ckf').addEventListener('submit', e => {
@@ -233,6 +245,10 @@ $('#ckf').addEventListener('submit', e => {
   const d = disc();
   $('#ck-save').hidden = !d;
   $('#ck-save').textContent = `Hai risparmiato ${eur(d)} con lo sconto di benvenuto.`;
+  $('#ck-riep').innerHTML = S.cart.map(i => {
+    const p = prod(i.id);
+    return `<li><span>${i.q} × ${esc(p.nome)} <small>${esc(i.v)}</small></span><b>${eur(p.prezzo * i.q)}</b></li>`;
+  }).join('') + `<li class="tot"><span>Totale pagato</span><b>${eur(total())}</b></li>`;
   if (d) { S.user.usato = true; saveUser(); renderUser(); }
   S.cart = []; save(); renderCart();
   $('#ck-form-wrap').hidden = true; $('#ck-ok').hidden = false;
@@ -268,10 +284,28 @@ function logout() {
   f.nome.focus();
 }
 
+const testo = v => typeof v === 'string' && v.trim() !== '';
+const valido = p => p && Number.isInteger(p.id) && testo(p.nome) && testo(p.categoria) &&
+  typeof p.prezzo === 'number' && p.prezzo >= 0 && testo(p.immagine) && testo(p.descrizione) &&
+  testo(p.note_degustazione) && testo(p.tostatura) && typeof p.disponibile === 'boolean' &&
+  Array.isArray(p.varianti) && p.varianti.length > 0 && p.varianti.every(testo);
+function carica(d) {
+  if (!Array.isArray(d)) throw new Error('formato');
+  const ok = d.filter(valido);
+  if (ok.length < d.length) console.warn(`Catalogo: ${d.length - ok.length} prodotti ignorati perché incompleti`);
+  return ok;
+}
+
+function fromHash() {
+  const h = location.hash.match(/^#prodotto-(\d+)$/);
+  if (h && prod(+h[1])) { closeAll(); openProduct(+h[1]); }
+}
+addEventListener('hashchange', fromHash);
+
 observe(document);
 renderUser();
 renderCart();
 fetch('json/prodotti.json')
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then(d => { S.prodotti = d; S.cart = S.cart.filter(i => prod(i.id)); save(); view(); renderCart(); })
+  .then(d => { S.prodotti = carica(d); S.cart = S.cart.filter(i => prod(i.id)); save(); view(); renderCart(); fromHash(); })
   .catch(() => { $('#catalogo-grid').innerHTML = '<p class="vuoto">Impossibile caricare il catalogo. Apri il sito tramite un server locale (es. estensione Live Server o "python3 -m http.server"): fetch non funziona da file://.</p>'; });
