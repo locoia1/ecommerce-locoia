@@ -2,7 +2,7 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const eur = n => n.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
-const FREE = 50, SHIP = 4.9;
+const FREE = 50, SHIP = 4.9, SCONTO = .1;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const S = { prodotti: [], cat: 'Tutti', q: '', sort: 'default', cart: [], user: null };
 try { S.cart = JSON.parse(localStorage.getItem('locoia_cart')) || []; } catch { S.cart = []; }
@@ -132,8 +132,10 @@ function openProduct(id) {
 /* ---------- Carrello ---------- */
 const count = () => S.cart.reduce((a, i) => a + i.q, 0);
 const sub = () => S.cart.reduce((a, i) => a + i.q * (prod(i.id) ? prod(i.id).prezzo : 0), 0);
-const shipping = () => { const s = sub(); return s > 0 && s < FREE ? SHIP : 0; };
-const total = () => sub() + shipping();
+const disc = () => S.user && !S.user.usato ? Math.round(sub() * SCONTO * 100) / 100 : 0;
+const net = () => sub() - disc();
+const shipping = () => { const s = net(); return s > 0 && s < FREE ? SHIP : 0; };
+const total = () => net() + shipping();
 
 function add(id, v) {
   const it = S.cart.find(x => x.id === id && x.v === v);
@@ -147,10 +149,12 @@ function renderCart() {
     const p = prod(i.id); if (!p) return '';
     return `<li class="ci"><img src="${p.immagine}" alt="" onerror="this.style.visibility='hidden'"><div><h4>${p.nome}</h4><p>${i.v}</p><div class="qty"><button data-a="dec" data-k="${k}" aria-label="Diminuisci quantità">−</button><span>${i.q}</span><button data-a="inc" data-k="${k}" aria-label="Aumenta quantità">+</button></div></div><div class="r"><b>${eur(p.prezzo * i.q)}</b><button class="lnk" data-a="del" data-k="${k}">Rimuovi</button></div></li>`;
   }).join('') : '<li class="vuoto">Il carrello è vuoto. Scegli un caffè dal catalogo.</li>';
-  const miss = FREE - s;
-  $('#bar i').style.width = Math.min(s / FREE * 100, 100) + '%';
+  const d = disc(), miss = FREE - net();
+  $('#bar i').style.width = Math.min(net() / FREE * 100, 100) + '%';
   $('#ship').textContent = s === 0 ? `Spedizione gratuita da ${eur(FREE)}` : miss > 0 ? `Ti mancano ${eur(miss)} per la spedizione gratuita` : 'Spedizione gratuita sbloccata';
   $('#sub').textContent = eur(s);
+  $('#dsc-row').hidden = !d;
+  $('#dsc').textContent = '−' + eur(d);
   $('#shp').textContent = s === 0 ? '—' : shipping() ? eur(SHIP) : 'Gratuita';
   $('#tot').textContent = eur(total());
   $('#go').disabled = !n;
@@ -232,7 +236,7 @@ $('#isf').addEventListener('submit', e => {
   const res = $$('#isf [name]').map(el => { el.dataset.t = '1'; return chk(el); });
   if (res.includes(false)) { const bad = $('#isf .ko input'); if (bad) bad.focus(); return; }
   S.user = { nome: e.target.nome.value.trim(), email: e.target.email.value.trim(), usato: false };
-  saveUser(); renderUser();
+  saveUser(); renderUser(); renderCart();
 });
 
 /* ---------- Avvio ---------- */

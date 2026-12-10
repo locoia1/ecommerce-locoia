@@ -144,6 +144,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1}
 .qty button:hover{background:rgba(217,119,6,.25)}
 .df{padding:1.3rem 1.5rem 1.6rem;border-top:1px solid var(--ln)}
 .row{display:flex;justify-content:space-between;color:var(--mut);margin-bottom:.4rem}
+.row[hidden]{display:none}
 .row.tot{color:var(--tx);font-size:1.15rem;margin:.6rem 0 1.2rem}
 .df .btn{width:100%;text-align:center}
 
