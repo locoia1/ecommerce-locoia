@@ -10,6 +10,7 @@ try { S.user = JSON.parse(localStorage.getItem('locoia_user')); } catch { S.user
 if (!S.user || typeof S.user.nome !== 'string') S.user = null;
 const save = () => { try { localStorage.setItem('locoia_cart', JSON.stringify(S.cart)); } catch {} };
 const saveUser = () => { try { localStorage.setItem('locoia_user', JSON.stringify(S.user)); } catch {} };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const prod = id => S.prodotti.find(p => p.id === id);
 
 const io = new IntersectionObserver(es => es.forEach(e => {
@@ -84,9 +85,9 @@ document.addEventListener('mouseout', e => {
   if (b && !b.contains(e.relatedTarget)) b.style.transform = '';
 });
 
-const img = (p, alt = p.nome) => `<img src="${p.immagine}" alt="${alt}" loading="lazy" onerror="this.onerror=null;this.src='img/placeholder.svg'">`;
-const meta = p => p.categoria + (p.tostatura !== 'N/A' ? ', tostatura ' + p.tostatura.toLowerCase() : '');
-const cardHTML = (p, i) => `<div class="cell reveal" style="--d:${(i % 4) * .07}s"><article class="card" tabindex="0" role="button" data-id="${p.id}" aria-label="Dettagli di ${p.nome}"><div class="ph">${img(p, '')}${p.disponibile ? '' : '<span class="tag">Esaurito</span>'}</div><div class="cb"><p class="cat-l">${meta(p)}</p><h3>${p.nome}</h3><p class="note">${p.note_degustazione}</p><p class="pr">${eur(p.prezzo)}</p></div></article></div>`;
+const img = (p, alt = p.nome) => `<img src="${esc(p.immagine)}" alt="${esc(alt)}" loading="lazy" onerror="this.onerror=null;this.src='img/placeholder.svg'">`;
+const meta = p => esc(p.categoria + (p.tostatura !== 'N/A' ? ', tostatura ' + p.tostatura.toLowerCase() : ''));
+const cardHTML = (p, i) => `<div class="cell reveal" style="--d:${(i % 4) * .07}s"><article class="card" tabindex="0" role="button" data-id="${p.id}" aria-label="Dettagli di ${esc(p.nome)}"><div class="ph">${img(p, '')}${p.disponibile ? '' : '<span class="tag">Esaurito</span>'}</div><div class="cb"><p class="cat-l">${meta(p)}</p><h3>${esc(p.nome)}</h3><p class="note">${esc(p.note_degustazione)}</p><p class="pr">${eur(p.prezzo)}</p></div></article></div>`;
 
 function view() {
   const q = S.q.trim().toLowerCase();
@@ -126,7 +127,7 @@ function closeAll() {
 function openProduct(id) {
   const p = prod(id); if (!p) return;
   const lab = p.categoria === 'Accessori' ? 'Variante' : 'Macinatura';
-  $('#pm-body').innerHTML = `<div class="pi">${img(p)}</div><div class="pt"><p class="cat-l">${meta(p)}</p><h2>${p.nome}</h2><p>${p.descrizione}</p><dl><dt>Note di degustazione</dt><dd>${p.note_degustazione}</dd></dl><label class="f"><span>${lab}</span><select id="pv">${p.varianti.map(v => `<option>${v}</option>`).join('')}</select></label><p class="pr big">${eur(p.prezzo)}</p><button class="btn magnetic" id="padd" data-id="${p.id}" ${p.disponibile ? '' : 'disabled'}>${p.disponibile ? 'Aggiungi al carrello' : 'Non disponibile'}</button></div>`;
+  $('#pm-body').innerHTML = `<div class="pi">${img(p)}</div><div class="pt"><p class="cat-l">${meta(p)}</p><h2>${esc(p.nome)}</h2><p>${esc(p.descrizione)}</p><dl><dt>Note di degustazione</dt><dd>${esc(p.note_degustazione)}</dd></dl><label class="f"><span>${lab}</span><select id="pv">${p.varianti.map(v => `<option>${esc(v)}</option>`).join('')}</select></label><p class="pr big">${eur(p.prezzo)}</p><button class="btn magnetic" id="padd" data-id="${p.id}" ${p.disponibile ? '' : 'disabled'}>${p.disponibile ? 'Aggiungi al carrello' : 'Non disponibile'}</button></div>`;
   openEl('#pm');
 }
 
@@ -147,7 +148,7 @@ function renderCart() {
   b.textContent = n; b.classList.toggle('on', n > 0);
   $('#ci').innerHTML = S.cart.length ? S.cart.map((i, k) => {
     const p = prod(i.id); if (!p) return '';
-    return `<li class="ci"><img src="${p.immagine}" alt="" onerror="this.onerror=null;this.src='img/placeholder.svg'"><div><h4>${p.nome}</h4><p>${i.v}</p><div class="qty"><button data-a="dec" data-k="${k}" aria-label="Diminuisci quantità">−</button><span>${i.q}</span><button data-a="inc" data-k="${k}" aria-label="Aumenta quantità" ${i.q >= MAXQ ? 'disabled' : ''}>+</button></div></div><div class="r"><b>${eur(p.prezzo * i.q)}</b><button class="lnk" data-a="del" data-k="${k}">Rimuovi</button></div></li>`;
+    return `<li class="ci"><img src="${esc(p.immagine)}" alt="" onerror="this.onerror=null;this.src='img/placeholder.svg'"><div><h4>${esc(p.nome)}</h4><p>${esc(i.v)}</p><div class="qty"><button data-a="dec" data-k="${k}" aria-label="Diminuisci quantità">−</button><span>${i.q}</span><button data-a="inc" data-k="${k}" aria-label="Aumenta quantità" ${i.q >= MAXQ ? 'disabled' : ''}>+</button></div></div><div class="r"><b>${eur(p.prezzo * i.q)}</b><button class="lnk" data-a="del" data-k="${k}">Rimuovi</button></div></li>`;
   }).join('') : '<li class="vuoto">Il carrello è vuoto. Scegli un caffè dal catalogo.<br><a class="btn" href="#catalogo" data-close>Vai al catalogo</a></li>';
   const d = disc(), miss = FREE - net();
   $('#bar i').style.width = Math.min(net() / FREE * 100, 100) + '%';
