@@ -15,5 +15,12 @@ Il progetto è sviluppato interamente senza l'ausilio di framework esterni, segu
 ## Istruzioni per l'avvio in locale
 1. Clonare il repository sul proprio computer:
    ```bash
-   git clone [https://github.com/federicomomi-bit/ecommerce-locoia.git](https://github.com/federicomomi-bit/ecommerce-locoia.git)
-   
+   git clone https://github.com/locoia1/ecommerce-locoia.git
+   ```
+2. Avviare un server locale nella cartella `locoia`, perché il catalogo viene caricato con `fetch` e non funziona aprendo `index.html` con doppio clic:
+   * **Visual Studio Code:** estensione *Live Server*, poi tasto destro su `locoia/index.html` → *Open with Live Server*;
+   * **Python:**
+     ```bash
+     python -m http.server 8000 --directory locoia
+     ```
+     e aprire http://localhost:8000 nel browser.
