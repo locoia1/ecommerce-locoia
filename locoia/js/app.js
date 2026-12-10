@@ -210,6 +210,7 @@ const R = {
   nome: [v => v.trim().length >= 3, 'Inserisci nome e cognome'],
   email: [v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), 'Inserisci un indirizzo email valido'],
   indirizzo: [v => v.trim().length >= 6, 'Inserisci via e numero civico'],
+  citta: [v => v.trim().length >= 2, 'Inserisci la città'],
   cap: [v => /^\d{5}$/.test(v), 'Il CAP deve avere 5 cifre'],
   pagamento: [v => !!v, 'Scegli un metodo di pagamento']
 };
