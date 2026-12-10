@@ -191,6 +191,14 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeAll();
+  const box = $('.modal.open,.drawer.open');
+  if (e.key === 'Tab' && box) {
+    const fs = $$('button:not([disabled]),a[href],input,select', box).filter(x => x.offsetParent);
+    const first = fs[0], last = fs[fs.length - 1];
+    if (!box.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('card')) { e.preventDefault(); openProduct(+e.target.dataset.id); }
 });
 
