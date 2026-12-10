@@ -124,6 +124,7 @@ function openEl(s) {
 function closeAll() {
   $$('.modal.open,.drawer.open,.ov.open').forEach(e => e.classList.remove('open'));
   document.body.classList.remove('lock');
+  if (/^#prodotto-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   if (lastF && lastF.focus) lastF.focus({ preventScroll: true });
 }
 
@@ -132,6 +133,7 @@ function openProduct(id) {
   const lab = p.categoria === 'Accessori' ? 'Variante' : 'Macinatura';
   $('#pm-body').innerHTML = `<div class="pi">${img(p)}</div><div class="pt"><p class="cat-l">${meta(p)}</p><h2>${esc(p.nome)}</h2><p>${esc(p.descrizione)}</p><dl><dt>Note di degustazione</dt><dd>${esc(p.note_degustazione)}</dd></dl><label class="f"><span>${lab}</span><select id="pv">${p.varianti.map(v => `<option>${esc(v)}</option>`).join('')}</select></label><label class="f"><span>Quantità</span><input id="pq" type="number" min="1" max="${MAXQ}" value="1" inputmode="numeric"></label><p class="pr big">${eur(p.prezzo)}</p><button class="btn magnetic" id="padd" data-id="${p.id}" ${p.disponibile ? '' : 'disabled'}>${p.disponibile ? 'Aggiungi al carrello' : 'Non disponibile'}</button></div>`;
   openEl('#pm');
+  history.replaceState(null, '', '#prodotto-' + p.id);
 }
 
 const count = () => S.cart.reduce((a, i) => a + i.q, 0);
