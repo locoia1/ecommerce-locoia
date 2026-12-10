@@ -100,7 +100,11 @@ const ind = b => { const i = $('#ind'); i.style.width = b.offsetWidth + 'px'; i.
 const placeInd = () => ind($('.fb.on'));
 addEventListener('resize', placeInd);
 addEventListener('load', placeInd);
-$('#q').addEventListener('input', e => { S.q = e.target.value; view(); });
+$('#q').addEventListener('input', e => {
+  S.q = e.target.value; view();
+  const top = $('#catalogo').getBoundingClientRect().top;
+  if (top > innerHeight / 2 || top < -innerHeight) $('#catalogo').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+});
 $('#ord').addEventListener('change', e => { S.sort = e.target.value; view(); });
 
 let lastF = null;
