@@ -95,6 +95,7 @@ function view() {
     (p.nome + ' ' + p.note_degustazione + ' ' + p.descrizione).toLowerCase().includes(q));
   if (S.sort === 'asc') l.sort((a, b) => a.prezzo - b.prezzo);
   if (S.sort === 'desc') l.sort((a, b) => b.prezzo - a.prezzo);
+  if (S.sort === 'nome') l.sort((a, b) => a.nome.localeCompare(b.nome, 'it'));
   const g = $('#catalogo-grid');
   g.innerHTML = l.length ? l.map(cardHTML).join('') : '<p class="vuoto">Nessun prodotto trovato. Prova un altro termine o cambia categoria.</p>';
   $$('.card', g).forEach(c => tilt(c));
