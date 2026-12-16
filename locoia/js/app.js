@@ -36,6 +36,16 @@ let sy = scrollY;
 const bag = $('#bag'), front = $('#front'), r1 = $('#r1'), r2 = $('#r2'), floor = $('#floor'), par = $$('[data-speed]');
 addEventListener('mousemove', e => { m.x = e.clientX / innerWidth - .5; m.y = e.clientY / innerHeight - .5; }, { passive: true });
 addEventListener('scroll', () => { sy = scrollY; $('#hd').classList.toggle('sc', sy > 40); }, { passive: true });
+const faces = [['front', 0, 0, 1], ['back', 0, 0, -1], ['left', -1, 0, 0], ['right', 1, 0, 0], ['top', 0, -1, 0], ['bottom', 0, 1, 0]].map(([c, ...n]) => [$('.bag .' + c), ...n]);
+function light(rx, ry) {
+  const sa = Math.sin(rx), ca = Math.cos(rx), sb = Math.sin(ry), cb = Math.cos(ry);
+  faces.forEach(([el, x, y, z]) => {
+    const x1 = x * cb + z * sb, z1 = z * cb - x * sb, y2 = y * ca - z1 * sa, z2 = y * sa + z1 * ca;
+    el.style.setProperty('--b', (.5 + .7 * Math.max(0, -.45 * x1 - .55 * y2 + .7 * z2)).toFixed(3));
+  });
+  front.style.setProperty('--mx', 50 - sb * 80 + '%');
+  front.style.setProperty('--my', 30 - sa * 60 + '%');
+}
 let lastSy = -1;
 function loop() {
   requestAnimationFrame(loop);
@@ -47,8 +57,7 @@ function loop() {
     const ax = -m.cy * 22 - 8, ay = m.cx * 50 + sy * .16 - 22, ry = ay * Math.PI / 180;
     bag.style.transform = `translate3d(0,${-sy * .1}px,0) rotateX(${ax}deg) rotateY(${ay}deg)`;
     floor.style.transform = `translate3d(0,${-sy * .1}px,0) scaleX(${(Math.abs(Math.cos(ry)) * 220 + Math.abs(Math.sin(ry)) * 90) / 220})`;
-    front.style.setProperty('--mx', (m.cx + .5) * 100 + '%');
-    front.style.setProperty('--my', (m.cy + .5) * 100 + '%');
+    light(ax * Math.PI / 180, ry);
     r1.style.transform = `translate3d(${-m.cx * 70}px,${-m.cy * 50}px,0) rotateX(${68 + m.cy * 20}deg)`;
     r2.style.transform = `translate3d(${m.cx * 40}px,${m.cy * 30}px,0) rotateX(${74 - m.cy * 15}deg) rotateZ(${sy * .05}deg)`;
   }
