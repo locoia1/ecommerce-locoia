@@ -50,6 +50,9 @@ main:focus{outline:0}
 .notes{position:absolute;left:0;right:0;bottom:1.3rem;font:italic 500 1rem/1.3 var(--serif);color:var(--mut)}
 .back{transform:rotateY(180deg) translateZ(45px);background:var(--paper),linear-gradient(200deg,#241e1a,#0f0d0b)}
 .left,.right{width:90px;height:300px;left:65px;background:var(--paper),linear-gradient(#211b17,#0f0d0b)}
+.back p{position:absolute;left:0;right:0;top:27%;text-align:center;font:italic 500 1.1rem/1.4 var(--serif);color:var(--mut)}
+.left span{position:absolute;top:1.6rem;left:50%;transform:translateX(-50%);writing-mode:vertical-rl;font:600 .62rem var(--sans);letter-spacing:.45em;color:var(--mut)}
+.band b{font:italic 600 1.15rem var(--serif)}
 .left{transform:rotateY(-90deg) translateZ(110px)}
 .right{transform:rotateY(90deg) translateZ(110px)}
 .top{width:220px;height:90px;top:105px;transform:rotateX(90deg) translateZ(150px);background:repeating-linear-gradient(90deg,var(--c) 0 6px,#8a3f07 6px 12px)}
