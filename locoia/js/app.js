@@ -46,6 +46,10 @@ function light(rx, ry) {
   front.style.setProperty('--mx', 50 - sb * 80 + '%');
   front.style.setProperty('--my', 30 - sa * 60 + '%');
 }
+const spin = { a: 0, v: 0, x: 0, on: false }, stage = $('.stage');
+stage.addEventListener('pointerdown', e => { spin.on = true; spin.x = e.clientX; spin.v = 0; stage.setPointerCapture(e.pointerId); stage.classList.add('drag'); });
+stage.addEventListener('pointermove', e => { if (!spin.on) return; spin.v = (e.clientX - spin.x) * .5; spin.x = e.clientX; spin.a += spin.v; });
+['pointerup', 'pointercancel'].forEach(n => stage.addEventListener(n, () => { spin.on = false; stage.classList.remove('drag'); }));
 let lastSy = -1;
 const t0 = performance.now();
 function loop(now) {
@@ -55,8 +59,12 @@ function loop(now) {
   lastSy = sy;
   m.cx += (m.x - m.cx) * .08; m.cy += (m.y - m.cy) * .08;
   if (on) {
+    if (!spin.on) {
+      spin.a += spin.v; spin.v *= .95;
+      if (Math.abs(spin.v) < .3) spin.a += (Math.round(spin.a / 360) * 360 - spin.a) * .05;
+    }
     const t = now / 1000, intro = (1 - Math.min((now - t0) / 1800, 1)) ** 4, bob = Math.sin(t * 1.3) * 7;
-    const ax = -m.cy * 22 - 8 + Math.cos(t * .7) * 2.5, ay = m.cx * 50 + sy * .16 - 22 + Math.sin(t * .45) * 8 - intro * 320, ry = ay * Math.PI / 180;
+    const ax = -m.cy * 22 - 8 + Math.cos(t * .7) * 2.5, ay = m.cx * 50 + sy * .16 - 22 + Math.sin(t * .45) * 8 - intro * 320 + spin.a, ry = ay * Math.PI / 180;
     bag.style.transform = `translate3d(0,${bob - intro * 90 - sy * .1}px,0) rotateX(${ax}deg) rotateY(${ay}deg)`;
     floor.style.transform = `translate3d(0,${-sy * .1}px,0) scale(${(Math.abs(Math.cos(ry)) * 220 + Math.abs(Math.sin(ry)) * 90) / 220 * (1 - intro * .4)},${1 + bob * .012})`;
     floor.style.opacity = ((.8 + bob * .02) * (1 - intro)).toFixed(3);
