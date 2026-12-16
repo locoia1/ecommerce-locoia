@@ -33,20 +33,42 @@ $$('[data-count]').forEach(el => cio.observe(el));
 
 const m = { x: 0, y: 0, cx: 0, cy: 0 };
 let sy = scrollY;
-const bag = $('#bag'), front = $('#front'), r1 = $('#r1'), r2 = $('#r2'), par = $$('[data-speed]');
+const bag = $('#bag'), front = $('#front'), r1 = $('#r1'), r2 = $('#r2'), floor = $('#floor'), par = $$('[data-speed]');
 addEventListener('mousemove', e => { m.x = e.clientX / innerWidth - .5; m.y = e.clientY / innerHeight - .5; }, { passive: true });
 addEventListener('scroll', () => { sy = scrollY; $('#hd').classList.toggle('sc', sy > 40); }, { passive: true });
+const faces = [['front', 0, 0, 1], ['back', 0, 0, -1], ['left', -1, 0, 0], ['right', 1, 0, 0], ['top', 0, -1, 0], ['bottom', 0, 1, 0]].map(([c, ...n]) => [$('.bag .' + c), ...n]);
+function light(rx, ry) {
+  const sa = Math.sin(rx), ca = Math.cos(rx), sb = Math.sin(ry), cb = Math.cos(ry);
+  faces.forEach(([el, x, y, z]) => {
+    const x1 = x * cb + z * sb, z1 = z * cb - x * sb, y2 = y * ca - z1 * sa, z2 = y * sa + z1 * ca;
+    el.style.setProperty('--b', (.5 + .7 * Math.max(0, -.45 * x1 - .55 * y2 + .7 * z2)).toFixed(3));
+  });
+  front.style.setProperty('--mx', 50 - sb * 80 + '%');
+  front.style.setProperty('--my', 30 - sa * 60 + '%');
+}
+const spin = { a: 0, v: 0, x: 0, on: false }, stage = $('.stage');
+stage.addEventListener('pointerdown', e => { spin.on = true; spin.x = e.clientX; spin.v = 0; stage.setPointerCapture(e.pointerId); stage.classList.add('drag'); });
+stage.addEventListener('pointermove', e => { if (!spin.on) return; spin.v = (e.clientX - spin.x) * .5; spin.x = e.clientX; spin.a += spin.v; });
+['pointerup', 'pointercancel'].forEach(n => stage.addEventListener(n, () => { spin.on = false; stage.classList.remove('drag'); }));
 let lastSy = -1;
-function loop() {
+const t0 = performance.now();
+function loop(now) {
   requestAnimationFrame(loop);
-  const still = Math.abs(m.x - m.cx) < .0005 && Math.abs(m.y - m.cy) < .0005 && sy === lastSy;
-  if (still) return;
+  const on = sy < innerHeight * 1.5;
+  if (!on && sy === lastSy) return;
   lastSy = sy;
   m.cx += (m.x - m.cx) * .08; m.cy += (m.y - m.cy) * .08;
-  if (sy < innerHeight * 2) {
-    bag.style.transform = `translate3d(0,${-sy * .1}px,0) rotateX(${-m.cy * 22 - 8}deg) rotateY(${m.cx * 50 + sy * .16 - 22}deg)`;
-    front.style.setProperty('--mx', (m.cx + .5) * 100 + '%');
-    front.style.setProperty('--my', (m.cy + .5) * 100 + '%');
+  if (on) {
+    if (!spin.on) {
+      spin.a += spin.v; spin.v *= .95;
+      if (Math.abs(spin.v) < .3) spin.a += (Math.round(spin.a / 360) * 360 - spin.a) * .05;
+    }
+    const t = now / 1000, intro = (1 - Math.min((now - t0) / 1800, 1)) ** 4, bob = Math.sin(t * 1.3) * 7;
+    const ax = -m.cy * 22 - 8 + Math.cos(t * .7) * 2.5, ay = m.cx * 50 + sy * .16 - 22 + Math.sin(t * .45) * 8 - intro * 320 + spin.a, ry = ay * Math.PI / 180;
+    bag.style.transform = `translate3d(0,${bob - intro * 90 - sy * .1}px,0) rotateX(${ax}deg) rotateY(${ay}deg)`;
+    floor.style.transform = `translate3d(0,${-sy * .1}px,0) scale(${(Math.abs(Math.cos(ry)) * 220 + Math.abs(Math.sin(ry)) * 90) / 220 * (1 - intro * .4)},${1 + bob * .012})`;
+    floor.style.opacity = ((.8 + bob * .02) * (1 - intro)).toFixed(3);
+    light(ax * Math.PI / 180, ry);
     r1.style.transform = `translate3d(${-m.cx * 70}px,${-m.cy * 50}px,0) rotateX(${68 + m.cy * 20}deg)`;
     r2.style.transform = `translate3d(${m.cx * 40}px,${m.cy * 30}px,0) rotateX(${74 - m.cy * 15}deg) rotateZ(${sy * .05}deg)`;
   }
@@ -56,7 +78,7 @@ function loop() {
     el.style.transform = `translate3d(0,${(-r.top * el.dataset.speed).toFixed(1)}px,0)`;
   });
 }
-if (!reduce) loop();
+if (!reduce) requestAnimationFrame(loop);
 
 function tilt(el, max = 10) {
   let raf = 0, ev;
