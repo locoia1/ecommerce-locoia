@@ -33,7 +33,7 @@ $$('[data-count]').forEach(el => cio.observe(el));
 
 const m = { x: 0, y: 0, cx: 0, cy: 0 };
 let sy = scrollY;
-const bag = $('#bag'), front = $('#front'), r1 = $('#r1'), r2 = $('#r2'), par = $$('[data-speed]');
+const bag = $('#bag'), front = $('#front'), r1 = $('#r1'), r2 = $('#r2'), floor = $('#floor'), par = $$('[data-speed]');
 addEventListener('mousemove', e => { m.x = e.clientX / innerWidth - .5; m.y = e.clientY / innerHeight - .5; }, { passive: true });
 addEventListener('scroll', () => { sy = scrollY; $('#hd').classList.toggle('sc', sy > 40); }, { passive: true });
 let lastSy = -1;
@@ -44,7 +44,9 @@ function loop() {
   lastSy = sy;
   m.cx += (m.x - m.cx) * .08; m.cy += (m.y - m.cy) * .08;
   if (sy < innerHeight * 2) {
-    bag.style.transform = `translate3d(0,${-sy * .1}px,0) rotateX(${-m.cy * 22 - 8}deg) rotateY(${m.cx * 50 + sy * .16 - 22}deg)`;
+    const ax = -m.cy * 22 - 8, ay = m.cx * 50 + sy * .16 - 22, ry = ay * Math.PI / 180;
+    bag.style.transform = `translate3d(0,${-sy * .1}px,0) rotateX(${ax}deg) rotateY(${ay}deg)`;
+    floor.style.transform = `translate3d(0,${-sy * .1}px,0) scaleX(${(Math.abs(Math.cos(ry)) * 220 + Math.abs(Math.sin(ry)) * 90) / 220})`;
     front.style.setProperty('--mx', (m.cx + .5) * 100 + '%');
     front.style.setProperty('--my', (m.cy + .5) * 100 + '%');
     r1.style.transform = `translate3d(${-m.cx * 70}px,${-m.cy * 50}px,0) rotateX(${68 + m.cy * 20}deg)`;
