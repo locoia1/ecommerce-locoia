@@ -35,7 +35,8 @@ main:focus{outline:0}
 .hero h1{font-size:clamp(3.6rem,9.5vw,9.5rem);line-height:.88;letter-spacing:-.02em}
 .hero h1 em{display:block;color:var(--g);font-style:italic}
 .sub{max-width:34ch;margin:2rem 0;color:var(--mut);font-size:1.1rem}
-.stage{perspective:1100px;height:min(70vh,560px);display:grid;place-items:center;position:relative}
+.stage{perspective:1100px;height:min(70vh,560px);display:grid;place-items:center;position:relative;animation:stin 1.2s var(--ease) both}
+@keyframes stin{from{opacity:0}}
 .ring{position:absolute;border-radius:50%;border:1px solid rgba(217,119,6,.45);width:380px;height:380px;pointer-events:none;will-change:transform}
 .r2{width:540px;height:540px;border-color:var(--ln)}
 .floor{position:absolute;left:50%;top:50%;width:250px;height:46px;margin:158px 0 0 -125px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.8),transparent);filter:blur(5px);pointer-events:none;will-change:transform}
