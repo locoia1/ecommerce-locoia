@@ -47,16 +47,18 @@ function light(rx, ry) {
   front.style.setProperty('--my', 30 - sa * 60 + '%');
 }
 let lastSy = -1;
-function loop() {
+function loop(now) {
   requestAnimationFrame(loop);
-  const still = Math.abs(m.x - m.cx) < .0005 && Math.abs(m.y - m.cy) < .0005 && sy === lastSy;
-  if (still) return;
+  const on = sy < innerHeight * 1.5;
+  if (!on && sy === lastSy) return;
   lastSy = sy;
   m.cx += (m.x - m.cx) * .08; m.cy += (m.y - m.cy) * .08;
-  if (sy < innerHeight * 2) {
-    const ax = -m.cy * 22 - 8, ay = m.cx * 50 + sy * .16 - 22, ry = ay * Math.PI / 180;
-    bag.style.transform = `translate3d(0,${-sy * .1}px,0) rotateX(${ax}deg) rotateY(${ay}deg)`;
-    floor.style.transform = `translate3d(0,${-sy * .1}px,0) scaleX(${(Math.abs(Math.cos(ry)) * 220 + Math.abs(Math.sin(ry)) * 90) / 220})`;
+  if (on) {
+    const t = now / 1000, bob = Math.sin(t * 1.3) * 7;
+    const ax = -m.cy * 22 - 8 + Math.cos(t * .7) * 2.5, ay = m.cx * 50 + sy * .16 - 22 + Math.sin(t * .45) * 8, ry = ay * Math.PI / 180;
+    bag.style.transform = `translate3d(0,${bob - sy * .1}px,0) rotateX(${ax}deg) rotateY(${ay}deg)`;
+    floor.style.transform = `translate3d(0,${-sy * .1}px,0) scale(${(Math.abs(Math.cos(ry)) * 220 + Math.abs(Math.sin(ry)) * 90) / 220},${1 + bob * .012})`;
+    floor.style.opacity = (.8 + bob * .02).toFixed(3);
     light(ax * Math.PI / 180, ry);
     r1.style.transform = `translate3d(${-m.cx * 70}px,${-m.cy * 50}px,0) rotateX(${68 + m.cy * 20}deg)`;
     r2.style.transform = `translate3d(${m.cx * 40}px,${m.cy * 30}px,0) rotateX(${74 - m.cy * 15}deg) rotateZ(${sy * .05}deg)`;
@@ -67,7 +69,7 @@ function loop() {
     el.style.transform = `translate3d(0,${(-r.top * el.dataset.speed).toFixed(1)}px,0)`;
   });
 }
-if (!reduce) loop();
+if (!reduce) requestAnimationFrame(loop);
 
 function tilt(el, max = 10) {
   let raf = 0, ev;
